@@ -20,7 +20,7 @@ export function RailLabel({ children }: { children: ReactNode }) {
 
 export function RailItem({ active, onClick, label, count, color, to, search }: { active?: boolean; onClick?: () => void; label: ReactNode; count?: number | string; color?: string; to?: string; search?: Record<string, unknown> }) {
   const cls = cn(
-    "flex w-full items-center justify-between rounded-md px-2.5 py-[7px] text-left text-[13px] active:scale-[0.99]",
+    "brand-choice flex w-full items-center justify-between rounded-md px-2.5 py-[7px] text-left text-[13px] active:scale-[0.99]",
     active ? "bg-secondary font-semibold text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
     !onClick && !to && "cursor-default hover:bg-transparent hover:text-muted-foreground",
   );
@@ -35,13 +35,13 @@ export function RailItem({ active, onClick, label, count, color, to, search }: {
   );
   if (to) {
     return (
-      <Link to={to} search={search} preload="viewport" className={cls}>
+      <Link to={to} search={search} preload="viewport" aria-current={active ? "true" : undefined} data-selected={active || undefined} className={cls}>
         {inner}
       </Link>
     );
   }
   return (
-    <button type="button" onClick={onClick} className={cls}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={cls}>
       {inner}
     </button>
   );

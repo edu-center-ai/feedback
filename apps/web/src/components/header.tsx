@@ -52,8 +52,11 @@ export default function Header() {
                     <Link
                       key={to}
                       to={to}
+                      activeOptions={{ exact: true, includeSearch: false }}
+                      aria-current={active ? "page" : undefined}
+                      data-selected={active || undefined}
                       className={cn(
-                        "group/nav inline-flex h-8 cursor-pointer items-center gap-[7px] rounded-md px-2.5 text-[13px] font-medium select-none transition-colors duration-150 hover:bg-accent/60",
+                        "brand-choice group/nav inline-flex h-8 cursor-pointer items-center gap-[7px] rounded-md px-2.5 text-[13px] font-medium select-none transition-colors duration-150 hover:bg-accent/60",
                         active ? "text-foreground" : "text-faint hover:text-muted-foreground",
                       )}
                     >
@@ -98,9 +101,12 @@ export default function Header() {
                 <Link
                   key={to}
                   to={to}
+                  activeOptions={{ exact: true, includeSearch: false }}
+                  aria-current={active ? "page" : undefined}
+                  data-selected={active || undefined}
                   onClick={() => setMenuOpen(false)}
                   className={cn(
-                    "flex h-11 items-center gap-[7px] rounded-md px-2.5 text-[14px] font-medium transition-colors duration-150",
+                    "brand-choice flex h-11 items-center gap-[7px] rounded-md px-2.5 text-[14px] font-medium transition-colors duration-150",
                     active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >

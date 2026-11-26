@@ -168,8 +168,9 @@ function BoardPage() {
             <button
               key={s}
               type="button"
+              aria-pressed={sort === s}
               onClick={() => set({ sort: s === "trending" ? undefined : s })}
-              className={cn("rounded-sm text-[13px] capitalize outline-none focus-visible:ring-2 focus-visible:ring-ring/60", sort === s ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
+              className={cn("brand-choice rounded-sm px-1.5 py-1 text-[13px] capitalize outline-none focus-visible:ring-2 focus-visible:ring-ring/60", sort === s ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               {{ trending: "Nổi bật", top: "Nhiều bình chọn", new: "Mới nhất" }[s]}
             </button>

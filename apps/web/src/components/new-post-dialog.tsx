@@ -204,7 +204,7 @@ export function NewPostDialog({
         {similar.length ? (
           <div className="flex flex-col gap-1 px-4 pb-3 sm:px-5">
             <div className="flex items-center gap-1.5 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">
-              <LightningIcon weight="fill" className="size-3 text-status-planned" /> Looks similar · vote instead?
+              <LightningIcon weight="fill" className="size-3 text-[var(--brand-active-foreground,var(--link))]" /> Looks similar · vote instead?
             </div>
             {similar.slice(0, 3).map((s) => (
               <Link
