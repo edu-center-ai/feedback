@@ -36,7 +36,7 @@ export default function UserMenu() {
     return (
       <Link to="/login">
         <Button variant="outline" size="sm">
-          Sign in
+          Đăng nhập
         </Button>
       </Link>
     );

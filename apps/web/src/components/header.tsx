@@ -9,10 +9,10 @@ import UserMenu from "./user-menu";
 import { cn } from "@openheard/ui/lib/utils";
 
 const links = [
-  { to: "/", label: "Board" },
-  { to: "/roadmap", label: "Roadmap" },
-  { to: "/changelog", label: "Changelog" },
-  { to: "/help", label: "Help" },
+  { to: "/", label: "Góp ý" },
+  { to: "/roadmap", label: "Lộ trình" },
+  { to: "/changelog", label: "Có gì mới" },
+  { to: "/help", label: "Trợ giúp" },
 ] as const;
 
 export default function Header() {
@@ -40,7 +40,7 @@ export default function Header() {
         ) : (
           <>
             <div className="flex h-full items-center gap-3 md:gap-4">
-              <Link to="/" className="flex items-center gap-2.5 text-[14px] font-semibold tracking-[-0.01em] text-foreground">
+              <Link to="/" aria-label={data?.workspace.name} className="flex items-center gap-2.5 text-[14px] font-semibold tracking-[-0.01em] text-foreground">
                 {data?.workspace.logoUrl ? <img src={data.workspace.logoUrl} alt="" className="size-6 rounded-md object-cover" /> : <Logo />}
                 <span className="hidden sm:inline">{data?.workspace.name ?? "openheard"}</span>
               </Link>
@@ -69,7 +69,7 @@ export default function Header() {
                 type="button"
                 onClick={() => setMobileSearch(true)}
                 className="inline-flex size-10 items-center justify-center rounded-md text-faint hover:bg-accent hover:text-foreground md:hidden"
-                aria-label="Search"
+                aria-label="Tìm góp ý"
               >
                 <MagnifyingGlassIcon className="size-[18px]" />
               </button>
@@ -80,7 +80,7 @@ export default function Header() {
                 type="button"
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="inline-flex size-10 items-center justify-center rounded-md text-faint hover:bg-accent hover:text-foreground lg:hidden"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
                 aria-expanded={menuOpen}
               >
                 {menuOpen ? <XIcon className="size-[18px]" /> : <ListIcon className="size-[18px]" />}
@@ -140,7 +140,7 @@ function MobileSearchBar({ onClose }: { onClose: () => void }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => e.key === "Escape" && onClose()}
-        placeholder="Search posts"
+        placeholder="Tìm góp ý"
         className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-faint"
       />
       <button type="button" onClick={onClose} className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-faint hover:bg-accent hover:text-foreground">
@@ -185,7 +185,7 @@ function Search() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => e.key === "Escape" && (e.target as HTMLInputElement).blur()}
-        placeholder="Search posts"
+        placeholder="Tìm góp ý"
         className="h-8 w-[220px] rounded-lg border bg-card pr-9 pl-8 text-[13px] text-foreground outline-none transition-colors placeholder:text-faint focus:border-ring/60 focus:ring-1 focus:ring-ring/40"
       />
       <Kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">/</Kbd>

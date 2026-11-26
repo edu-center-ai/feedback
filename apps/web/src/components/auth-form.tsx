@@ -21,14 +21,12 @@ export function AuthForm({
   hasGoogle,
   callbackURL,
   onSuccess,
-  showFirstAccountHint = false,
   onGoogleClick,
 }: {
   wsName: string;
   hasGoogle: boolean;
   callbackURL: string;
   onSuccess: () => void;
-  showFirstAccountHint?: boolean;
   onGoogleClick?: () => void;
 }) {
   const [mode, setMode] = useState<"in" | "up" | "magic">("in");
@@ -72,9 +70,9 @@ export function AuthForm({
     <div className="flex w-full flex-col items-center gap-6">
       <div className="flex flex-col items-center gap-1.5 text-center">
         <h1 className="text-[22px] font-semibold tracking-[-0.02em]">
-          {mode === "up" ? "Create your account" : `Sign in to ${wsName}`}
+          {mode === "up" ? "Tạo tài khoản" : `Đăng nhập vào ${wsName}`}
         </h1>
-        <p className="text-sm text-muted-foreground">Vote and comment as yourself.</p>
+        <p className="text-sm text-muted-foreground">Đăng nhập để góp ý, bình chọn và bình luận.</p>
       </div>
 
       {hasGoogle ? (
@@ -105,9 +103,9 @@ export function AuthForm({
         magicSent ? (
           <div className="flex w-full flex-col items-center gap-3 rounded-lg border bg-card px-5 py-6 text-center">
             <MagicWandIcon className="size-6 text-faint" />
-            <p className="text-sm">Check your email for a sign-in link.</p>
+            <p className="text-sm">Kiểm tra email để lấy liên kết đăng nhập.</p>
             <button type="button" onClick={() => { setMagicSent(false); setMode("in"); }} className="text-xs text-faint hover:text-foreground">
-              Back to password sign-in
+              Quay lại đăng nhập bằng mật khẩu
             </button>
           </div>
         ) : (
@@ -117,10 +115,10 @@ export function AuthForm({
             </Field>
             {error ? <p role="alert" className="text-[13px] text-red-400">{error}</p> : null}
             <Button type="submit" full arrow size="lg" disabled={busy} className="mt-1">
-              {busy ? "Sending…" : "Email me a link"}
+              {busy ? "Đang gửi…" : "Gửi liên kết đăng nhập"}
             </Button>
             <button type="button" onClick={() => { setError(""); setMode("in"); }} className="self-center text-xs text-faint hover:text-foreground">
-              Sign in with password
+              Đăng nhập bằng mật khẩu
             </button>
           </form>
         )
@@ -143,22 +141,22 @@ export function AuthForm({
               disabled={busy}
               minLength={8}
               autoComplete={mode === "in" ? "current-password" : "new-password"}
-              placeholder="Password"
+              placeholder="Mật khẩu"
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-faint disabled:opacity-60"
             />
           </Field>
           {error ? <p role="alert" className="text-[13px] text-red-400">{error}</p> : null}
           <Button type="submit" full arrow size="lg" disabled={busy} className="mt-1">
-            {busy ? (mode === "in" ? "Signing in…" : "Creating account…") : mode === "in" ? "Sign in" : "Create account"}
+            {busy ? (mode === "in" ? "Đang đăng nhập…" : "Đang tạo tài khoản…") : mode === "in" ? "Đăng nhập" : "Tạo tài khoản"}
           </Button>
           <div className="flex items-center justify-between">
             {mode === "in" ? (
               <Link to="/reset-password" className="text-xs text-faint hover:text-foreground">
-                Forgot password?
+                Quên mật khẩu?
               </Link>
             ) : <span />}
             <button type="button" onClick={() => { setError(""); setMode("magic"); }} className="text-xs text-faint hover:text-foreground">
-              Email me a link instead
+              Đăng nhập qua email
             </button>
           </div>
         </form>
@@ -169,12 +167,8 @@ export function AuthForm({
         onClick={() => { setError(""); setMode(mode === "up" ? "in" : "up"); }}
         className="text-xs text-faint hover:text-foreground"
       >
-        {mode === "up" ? "I already have an account" : "Create an account"}
+        {mode === "up" ? "Tôi đã có tài khoản" : "Tạo tài khoản"}
       </button>
-
-      {showFirstAccountHint ? (
-        <p className="text-center text-xs text-faint">You're setting up this install. This account will be the admin.</p>
-      ) : null}
     </div>
   );
 }

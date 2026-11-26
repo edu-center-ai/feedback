@@ -19,8 +19,8 @@ export const Route = createFileRoute("/changelog")({
   loader: () => listChangelog(),
   head: () => ({
     meta: [
-      { title: "Changelog" },
-      { property: "og:title", content: "Changelog" },
+      { title: "Có gì mới · FlowCenter" },
+      { property: "og:title", content: "Có gì mới · FlowCenter" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -54,7 +54,7 @@ function ChangelogPage() {
         </Button>
       ) : (
         <Button full arrow size="lg" onClick={() => router.navigate({ to: "/" })} className="brand-cta">
-          Post idea
+          Gửi góp ý
         </Button>
       )}
       {entries.length > 0 ? (
@@ -74,16 +74,16 @@ function ChangelogPage() {
     <SkeletonSwap ready={ready} skeleton={<ChangelogSkeleton />}>
     <Shell rail={rail}>
       <div className="flex items-end justify-between">
-        <h1 className="text-xl font-semibold tracking-[-0.02em]">What shipped</h1>
+        <h1 className="text-xl font-semibold tracking-[-0.02em]">Có gì mới</h1>
         <span className="text-xs text-faint tabular-nums">
-          {published} {published === 1 ? "release" : "releases"}
+          {published} bản cập nhật
         </span>
       </div>
 
       {entries.length === 0 ? (
         <div className="px-6 py-20 text-center">
-          <p className="text-[14px] font-semibold">Nothing shipped yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">{admin ? "Write the first entry when you release something." : "Check back after the next release."}</p>
+          <p className="text-[14px] font-semibold">Chưa có bản cập nhật</p>
+          <p className="mt-1 text-sm text-muted-foreground">{admin ? "Đăng thông tin khi có bản cập nhật mới." : "Các bản cập nhật của FlowCenter sẽ xuất hiện ở đây."}</p>
         </div>
       ) : (
         <div className="flex flex-col">

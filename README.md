@@ -85,6 +85,8 @@ Sign up at [openheard.com](https://openheard.com). Your board lives at
 
 ### Self-host on Cloudflare
 
+For this fork, follow the [FlowCenter deployment and admin bootstrap guide](docs/flowcenter-deploy.md) in addition to the upstream commands below.
+
 Needs a Cloudflare account. Everything fits in the free tier.
 
 ```bash
@@ -97,7 +99,7 @@ bun run deploy
 
 That provisions the Worker, the D1 database, KV and an R2 bucket for images,
 applies migrations and prints your URL. R2 has to be switched on once in the
-Cloudflare dashboard before the first deploy; its free tier covers 10 GB. The first account to sign up becomes the admin.
+Cloudflare dashboard before the first deploy; its free tier covers 10 GB. Provision the initial admin in D1 before opening public signup.
 
 #### Behind Cloudflare Access
 

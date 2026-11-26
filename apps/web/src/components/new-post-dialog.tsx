@@ -166,7 +166,7 @@ export function NewPostDialog({
       <DialogContent showClose={false} onPaste={images.onPaste} {...images.dropProps} className="max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl border-input bg-card p-0 shadow-[0_24px_64px_rgba(0,0,0,.6)] sm:max-w-[560px]">
         <DropOverlay drafts={images} />
         <div className="flex items-center justify-between pt-3.5 pr-3.5 pl-4 sm:pl-5">
-          <DialogTitle className="text-[13px] font-semibold text-muted-foreground">New post</DialogTitle>
+          <DialogTitle className="text-[13px] font-semibold text-muted-foreground">Gửi góp ý</DialogTitle>
           <button type="button" onClick={() => onOpenChange(false)} className="inline-flex size-10 items-center justify-center rounded-md text-faint hover:bg-accent hover:text-foreground sm:size-[26px]">
             <XIcon className="size-[13px]" />
           </button>
@@ -185,7 +185,7 @@ export function NewPostDialog({
               onKey(e);
             }}
             maxLength={140}
-            placeholder="What would make this better?"
+            placeholder="Bạn muốn FlowCenter cải thiện điều gì?"
             aria-label="Post title"
             className="w-full bg-transparent text-xl font-semibold tracking-[-0.02em] text-foreground outline-none placeholder:text-faint"
           />
@@ -195,7 +195,7 @@ export function NewPostDialog({
             onChange={(e) => setBody(e.target.value)}
             onKeyDown={onKey}
             rows={3}
-            placeholder="What are you trying to do? Any workaround you use today?"
+            placeholder="Mô tả đề xuất. Không nhập dữ liệu của trung tâm, học viên hoặc thông tin cá nhân."
             aria-label="Post details"
             className="w-full resize-none bg-transparent text-[14px] leading-[1.55] text-muted-foreground outline-none placeholder:text-faint"
           />
@@ -291,7 +291,7 @@ export function NewPostDialog({
             </span>
           </div>
           <LoadingButton className="brand-cta" onAction={submit} pendingLabel="Posting" onError={(err) => toast.error(err instanceof Error ? err.message : "Could not post")}>
-            Post idea
+            Gửi góp ý
           </LoadingButton>
         </div>
       </DialogContent>

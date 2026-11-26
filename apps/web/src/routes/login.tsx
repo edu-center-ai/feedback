@@ -5,7 +5,6 @@ import { WorkspaceLogo } from "@/components/logo";
 import { myWorkspaces } from "@/functions/admin";
 import { getUser } from "@/functions/get-user";
 import { getWorkspace } from "@/functions/workspace";
-import { getWorkspaceMemberCount } from "@/functions/invites";
 import { workspaceUrl } from "@/lib/workspace-url";
 
 type Search = { redirect?: string };
@@ -25,8 +24,7 @@ export const Route = createFileRoute("/login")({
     if (own.length > 0) throw redirect({ href: workspaceUrl(own[own.length - 1]!.id, root.rootDomain, "/dashboard") });
     throw redirect({ to: "/new" });
   },
-  loader: () => getWorkspaceMemberCount(),
-  head: () => ({ meta: [{ title: "Sign in · feedback" }] }),
+  head: () => ({ meta: [{ title: "Đăng nhập · FlowCenter" }] }),
   component: LoginPage,
 });
 
@@ -34,9 +32,8 @@ function LoginPage() {
   const router = useRouter();
   const root = useLoaderData({ from: "__root__" });
   const search = Route.useSearch();
-  const memberCount = Route.useLoaderData();
 
-  const wsName = root.workspace?.name ?? "openheard";
+  const wsName = root.workspace.name;
   const hasGoogle = root.googleSignIn;
   const callbackURL = search.redirect ?? (root.marketing ? "/new" : "/");
 
@@ -83,7 +80,6 @@ function LoginPage() {
           hasGoogle={hasGoogle}
           callbackURL={callbackURL}
           onSuccess={afterAuth}
-          showFirstAccountHint={!root.rootDomain && memberCount === 0}
         />
       </div>
     </main>

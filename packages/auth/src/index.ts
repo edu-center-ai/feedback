@@ -1,12 +1,12 @@
 import { createDb } from "@openheard/db";
 import * as schema from "@openheard/db/schema/auth";
-import { DEFAULT_STATUSES, membership, status, workspace } from "@openheard/db/schema/feedback";
+import { membership } from "@openheard/db/schema/feedback";
 import { env } from "@openheard/env/server";
-import { betterAuth } from "better-auth";
+import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { magicLink } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { accessConfigFrom, cloudflareAccess } from "./cloudflare-access";
 import { createKvSecondaryStorage, type KV } from "./kv-secondary-storage";
@@ -94,20 +94,21 @@ export function createAuth(opts?: { demo?: boolean }) {
       sendVerificationEmail: async ({ user, url }) => {
         await authSendEmail(
           user.email,
-          "Verify your email",
-          `<p>Click to verify your email address.</p><p><a href="${url}">${url}</a></p>`,
-          `Verify your email: ${url}`,
+          "Xác nhận địa chỉ email FlowCenter",
+          `<p>Xác nhận địa chỉ email của bạn.</p><p><a href="${url}">${url}</a></p>`,
+          `Xác nhận địa chỉ email: ${url}`,
         );
       },
     },
     emailAndPassword: {
       enabled: true,
+      requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => {
         await authSendEmail(
           user.email,
-          "Reset your password",
-          `<p>Click to reset your password. Expires in 1 hour.</p><p><a href="${url}">${url}</a></p>`,
-          `Reset your password: ${url}`,
+          "Đặt lại mật khẩu FlowCenter",
+          `<p>Đặt lại mật khẩu. Liên kết hết hạn sau 1 giờ.</p><p><a href="${url}">${url}</a></p>`,
+          `Đặt lại mật khẩu: ${url}`,
         );
       },
     },
@@ -119,26 +120,16 @@ export function createAuth(opts?: { demo?: boolean }) {
     databaseHooks: {
       user: {
         create: {
-          // Self-host: first account becomes admin. Cloud: always member.
           before: async (u) => {
-            if (rootDomain) return { data: { ...u, role: "member" } };
-            const existing = await db.select({ id: schema.user.id }).from(schema.user).limit(1);
-            return { data: { ...u, role: existing.length === 0 ? "admin" : "member" } };
+            const [admin] = await db.select({ id: membership.userId }).from(membership)
+              .where(and(eq(membership.workspaceId, "default"), eq(membership.role, "admin"))).limit(1);
+            if (!admin) throw new APIError("FORBIDDEN", { message: "Bảng góp ý chưa mở đăng ký." });
+            return { data: { ...u, role: "member" } };
           },
           after: async (u) => {
-            const [ws] = await db.select({ id: workspace.id }).from(workspace).where(eq(workspace.id, "default")).limit(1);
-            if (!ws) {
-              await db.insert(workspace).values({ id: "default" }).onConflictDoNothing();
-              await db.insert(status).values(DEFAULT_STATUSES.map((d, i) => ({ workspaceId: "default", ...d, position: i }))).onConflictDoNothing();
-            }
-            const role = rootDomain
-              ? "member" as const
-              : (await db.select({ userId: membership.userId }).from(membership).where(eq(membership.workspaceId, "default")).limit(1)).length === 0
-                ? "admin" as const
-                : "member" as const;
             await db
               .insert(membership)
-              .values({ workspaceId: "default", userId: u.id, role })
+              .values({ workspaceId: "default", userId: u.id, role: "member" })
               .onConflictDoNothing();
           },
         },
@@ -163,9 +154,9 @@ export function createAuth(opts?: { demo?: boolean }) {
           }
           await authSendEmail(
             email,
-            "Your sign-in link",
-            `<p>Click to sign in. Expires in 5 minutes.</p><p><a href="${link}">${link}</a></p>`,
-            `Sign in: ${link}`,
+            "Liên kết đăng nhập FlowCenter",
+            `<p>Đăng nhập vào FlowCenter. Liên kết hết hạn sau 5 phút.</p><p><a href="${link}">${link}</a></p>`,
+            `Đăng nhập: ${link}`,
           );
         },
       }),

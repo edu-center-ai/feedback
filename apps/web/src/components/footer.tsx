@@ -10,31 +10,31 @@ export default function Footer() {
       <span className="hidden items-center gap-4 md:flex">
         <span className="inline-flex items-center gap-1.5">
           <Kbd>j</Kbd>
-          <Kbd>k</Kbd> move
+          <Kbd>k</Kbd> di chuyển
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Kbd>v</Kbd> vote
+          <Kbd>v</Kbd> bình chọn
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Kbd>c</Kbd> new post
+          <Kbd>c</Kbd> gửi góp ý
         </span>
       </span>
       {!data || data.workspace.poweredBy ? (
         <span className="md:pl-4">
-          Powered by{" "}
+          Dựa trên{" "}
           <a href="https://github.com/Heilonng23/openheard" className="font-semibold text-muted-foreground hover:text-foreground">
             openheard
           </a>
         </span>
       ) : null}
       <a href={links.source} className="text-faint hover:text-muted-foreground">
-        Source
+        Mã nguồn (AGPLv3)
       </a>
       <a href={links.privacy} className="text-faint hover:text-muted-foreground">
-        Privacy
+        Quyền riêng tư
       </a>
       <a href={links.terms} className="text-faint hover:text-muted-foreground">
-        Terms
+        Điều khoản
       </a>
     </footer>
   );

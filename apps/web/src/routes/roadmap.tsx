@@ -14,8 +14,8 @@ export const Route = createFileRoute("/roadmap")({
   loader: ({ deps }) => getRoadmap({ data: deps }),
   head: () => ({
     meta: [
-      { title: "Roadmap" },
-      { property: "og:title", content: "Roadmap" },
+      { title: "Lộ trình · FlowCenter" },
+      { property: "og:title", content: "Lộ trình · FlowCenter" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -57,11 +57,10 @@ function RoadmapPage() {
 
       {posts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nothing planned yet.{" "}
+          Chưa có mục nào trong lộ trình.{" "}
           <Link to="/" className="text-link hover:underline">
-            Post an idea and vote
-          </Link>{" "}
-          on the ones you want.
+            Gửi góp ý hoặc bình chọn cho ý tưởng bạn muốn.
+          </Link>
         </p>
       ) : null}
 
@@ -76,7 +75,7 @@ function RoadmapPage() {
                 {meta.label}
                 <span className="ml-auto text-xs font-normal text-faint tabular-nums">{items.length}</span>
               </header>
-              {items.length === 0 ? <p className="px-1 py-4 text-xs text-faint">Nothing here yet</p> : null}
+              {items.length === 0 ? <p className="px-1 py-4 text-xs text-faint">Chưa có mục nào</p> : null}
               {items.map((p) => (
                 <Link
                   key={p.id}

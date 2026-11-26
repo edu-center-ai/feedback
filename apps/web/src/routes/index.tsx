@@ -140,17 +140,17 @@ function BoardPage() {
   const rail = (
     <>
       <Button full arrow size="lg" onClick={tryCompose} className="brand-cta">
-        Post idea
+        Gửi góp ý
       </Button>
       <div className="flex flex-col gap-0.5">
-        <RailLabel>Boards</RailLabel>
-        <RailItem active={!search.board} to="/" search={{ ...search, board: undefined }} label="All posts" count={root.total} />
+        <RailLabel>Bảng góp ý</RailLabel>
+        <RailItem active={!search.board} to="/" search={{ ...search, board: undefined }} label="Tất cả góp ý" count={root.total} />
         {root.boards.map((b) => (
           <RailItem key={b.id} active={search.board === b.id} to="/" search={{ ...search, board: search.board === b.id ? undefined : b.id }} label={b.name} count={b.count} />
         ))}
       </div>
       <div className="flex flex-col gap-0.5">
-        <RailLabel>Roadmap</RailLabel>
+        <RailLabel>Lộ trình</RailLabel>
         {roadmapStatuses(root.statuses)
           .filter((s) => s.kind !== "review")
           .map((s) => (
@@ -171,7 +171,7 @@ function BoardPage() {
               onClick={() => set({ sort: s === "trending" ? undefined : s })}
               className={cn("rounded-sm text-[13px] capitalize outline-none focus-visible:ring-2 focus-visible:ring-ring/60", sort === s ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
-              {s}
+              {{ trending: "Nổi bật", top: "Nhiều bình chọn", new: "Mới nhất" }[s]}
             </button>
           ))}
         </div>
@@ -182,11 +182,11 @@ function BoardPage() {
             </button>
           ) : null}
           <span>
-            {total} {total === 1 ? "post" : "posts"}
+            {total} góp ý
           </span>
           {/* Below lg the rail drops under the feed, so posting needs its own button up here. */}
           <Button size="sm" arrow onClick={tryCompose} className="brand-cta font-sans lg:hidden">
-            Post idea
+            Gửi góp ý
           </Button>
         </div>
       </div>
@@ -262,16 +262,16 @@ function BoardPage() {
 function EmptyBoard({ filtered, onNew, onClear }: { filtered: boolean; onNew: () => void; onClear: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-20 text-center">
-      <p className="text-[14px] font-semibold">{filtered ? "Nothing matches" : "No posts yet"}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{filtered ? "Try a different filter, or post the thing you were looking for." : "The first post sets the tone. Say what you wish the product did."}</p>
+      <p className="text-[14px] font-semibold">{filtered ? "Không tìm thấy góp ý" : "Chưa có góp ý"}</p>
+      <p className="max-w-sm text-sm text-muted-foreground">{filtered ? "Thử đổi bộ lọc hoặc gửi góp ý mới." : "Bạn muốn FlowCenter cải thiện điều gì?"}</p>
       <div className="mt-2 flex gap-2">
         {filtered ? (
           <Button variant="secondary" onClick={onClear}>
-            Clear filters
+            Xóa bộ lọc
           </Button>
         ) : null}
         <Button arrow onClick={onNew} className="brand-cta">
-          Post idea
+          Gửi góp ý
         </Button>
       </div>
     </div>

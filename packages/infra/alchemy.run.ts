@@ -29,8 +29,6 @@ export const web = Cloudflare.Website.Vite("web", {
   compatibility: {
     flags: ["nodejs_compat"],
   },
-  // Wipes the public demo workspace back to its seed, 04:00 UTC.
-  crons: ["0 4 * * *"],
   env: {
     DB: db,
     CACHE: cache,
@@ -45,9 +43,9 @@ export const web = Cloudflare.Website.Vite("web", {
     // Self-hosters point the footer at their own policies and their fork.
     LEGAL_TERMS_URL: Config.string("LEGAL_TERMS_URL").pipe(Config.withDefault("")),
     LEGAL_PRIVACY_URL: Config.string("LEGAL_PRIVACY_URL").pipe(Config.withDefault("")),
-    SOURCE_URL: Config.string("SOURCE_URL").pipe(Config.withDefault("")),
-    EMAIL_FROM: Config.string("EMAIL_FROM").pipe(Config.withDefault("")),
-    EMAIL_FROM_NAME: Config.string("EMAIL_FROM_NAME").pipe(Config.withDefault("")),
+    SOURCE_URL: Config.string("SOURCE_URL"),
+    EMAIL_FROM: Config.string("EMAIL_FROM"),
+    EMAIL_FROM_NAME: Config.string("EMAIL_FROM_NAME").pipe(Config.withDefault("FlowCenter")),
     EMAIL_REPLY_TO: Config.string("EMAIL_REPLY_TO").pipe(Config.withDefault("")),
     GOOGLE_CLIENT_ID: Config.string("GOOGLE_CLIENT_ID").pipe(Config.withDefault("")),
     GOOGLE_CLIENT_SECRET: Config.string("GOOGLE_CLIENT_SECRET").pipe(Config.withDefault("")),
@@ -70,7 +68,7 @@ export const web = Cloudflare.Website.Vite("web", {
 export type WebEnv = Cloudflare.InferEnv<typeof web>;
 
 export default Alchemy.Stack(
-  "openheard",
+  "flowcenter-feedback",
   {
     providers: Cloudflare.providers(),
     state: Cloudflare.state(),
