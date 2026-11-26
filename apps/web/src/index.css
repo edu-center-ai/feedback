@@ -2,6 +2,10 @@
 @import "@fontsource-variable/geist-mono";
 @import "@openheard/ui/globals.css";
 
+html[data-brand]:not(.dark) {
+  --background: #faf9ff;
+}
+
 .dark {
   --muted-foreground: #a1a1aa;
   --faint: #85858f;
