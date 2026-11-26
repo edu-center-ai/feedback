@@ -24,6 +24,8 @@ export const uploadUserLimit = Cloudflare.RateLimit("UPLOAD_USER_LIMIT", { names
 export const uploadIpLimit = Cloudflare.RateLimit("UPLOAD_IP_LIMIT", { namespaceId: 1102, simple: { limit: 30, period: 60 } });
 
 export const web = Cloudflare.Website.Vite("web", {
+  name: "flowcenter-feedback",
+  workersDev: Config.boolean("FLOWCENTER_PUBLIC").pipe(Config.withDefault(false), Config.map((enabled) => ({ enabled, previewsEnabled: false }))),
   rootDir: "../../apps/web",
   placement: { region: "aws:us-west-2" },
   compatibility: {
@@ -37,7 +39,7 @@ export const web = Cloudflare.Website.Vite("web", {
     UPLOAD_USER_LIMIT: uploadUserLimit,
     UPLOAD_IP_LIMIT: uploadIpLimit,
     BETTER_AUTH_SECRET: Config.redacted("BETTER_AUTH_SECRET"),
-    BETTER_AUTH_URL: Config.string("BETTER_AUTH_URL").pipe(Config.withDefault("")),
+    BETTER_AUTH_URL: Config.string("BETTER_AUTH_URL"),
     ROOT_DOMAIN: Config.string("ROOT_DOMAIN").pipe(Config.withDefault("")),
     OG_IMAGE_URL: Config.string("OG_IMAGE_URL").pipe(Config.withDefault("")),
     // Self-hosters point the footer at their own policies and their fork.

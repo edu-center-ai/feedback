@@ -1,7 +1,11 @@
 name: deploy
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      public:
+        description: Enable the public workers.dev route after D1 bootstrap
+        type: boolean
+        default: false
 concurrency: deploy-prod
 jobs:
   deploy:
@@ -20,6 +24,9 @@ jobs:
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           ROOT_DOMAIN: ${{ secrets.ROOT_DOMAIN }}
           BETTER_AUTH_URL: ${{ secrets.BETTER_AUTH_URL }}
+          FLOWCENTER_PUBLIC: ${{ inputs.public }}
+          SOURCE_URL: https://github.com/${{ github.repository }}/tree/${{ github.sha }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
