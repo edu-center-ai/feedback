@@ -1,4 +1,4 @@
-import { activity, anonymousVote, attachment, board, comment, commentReaction, createDb, post, postTag, status, tag, vote } from "@openheard/db";
+import { activity, anonymousVote, attachment, board, comment, commentReaction, createDb, githubIssue, post, postTag, status, tag, vote } from "@openheard/db";
 
 import { purgeWorkspaceCache } from "@/lib/cache";
 import { listStatuses, statusOfKind } from "@/lib/status-db";
@@ -168,8 +168,16 @@ export const getPost = createServerFn({ method: "GET" })
       ? await db.query.post.findFirst({ where: eq(post.id, p.mergedIntoId), columns: { id: true, title: true } })
       : null;
     const mergedFrom = await db.select({ id: post.id, title: post.title, voteCount: post.voteCount }).from(post).where(eq(post.mergedIntoId, p.id));
+    const github = context.user?.role === "admin" && context.workspace.id === "default" && !p.mergedIntoId
+      && (!context.workspace.requireApproval || !(await listStatuses(db, context.workspace.id)).some(s => s.key === p.status && s.kind === "review"))
+      ? {
+          configured: (await import("@/lib/github-app.server")).githubAppConfigured(),
+          link: (await db.select().from(githubIssue).where(eq(githubIssue.postId, p.id)).limit(1))[0] ?? null,
+        }
+      : null;
     return {
       ...p,
+      github,
       tags: p.tags.map((t) => t.tag),
       attachments: p.attachments.map((a) => toAttachmentView(a)),
       voted,

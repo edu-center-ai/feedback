@@ -1,12 +1,20 @@
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import { workspace } from "./feedback";
+import { post, workspace } from "./feedback";
 
 const now = sql`(cast(unixepoch('subsecond') * 1000 as integer))`;
 
 export const INTEGRATION_KINDS = ["slack", "discord", "webhook"] as const;
 export type IntegrationKind = (typeof INTEGRATION_KINDS)[number];
+
+// A row with no issue number is a durable claim on the one create attempt.
+export const githubIssue = sqliteTable("github_issue", {
+  postId: integer("post_id").primaryKey().references(() => post.id, { onDelete: "cascade" }),
+  repository: text("repository").notNull(),
+  number: integer("number"),
+  startedAt: integer("started_at", { mode: "timestamp_ms" }).default(now).notNull(),
+});
 
 export const INTEGRATION_EVENTS = ["post.created", "comment.created", "post.status_changed", "changelog.published"] as const;
 export type IntegrationEvent = (typeof INTEGRATION_EVENTS)[number];

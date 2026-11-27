@@ -49,6 +49,11 @@ export const web = Cloudflare.Website.Vite("web", {
     EMAIL_FROM: Config.string("EMAIL_FROM"),
     EMAIL_FROM_NAME: Config.string("EMAIL_FROM_NAME").pipe(Config.withDefault("FlowCenter")),
     EMAIL_REPLY_TO: Config.string("EMAIL_REPLY_TO").pipe(Config.withDefault("")),
+    ...(process.env.GITHUB_APP_PRIVATE_KEY ? {
+      GITHUB_APP_ID: Config.string("GITHUB_APP_ID"),
+      GITHUB_INSTALLATION_ID: Config.string("GITHUB_INSTALLATION_ID"),
+      GITHUB_APP_PRIVATE_KEY: Config.redacted("GITHUB_APP_PRIVATE_KEY"),
+    } : {}),
     GOOGLE_CLIENT_ID: Config.string("GOOGLE_CLIENT_ID").pipe(Config.withDefault("")),
     GOOGLE_CLIENT_SECRET: Config.string("GOOGLE_CLIENT_SECRET").pipe(Config.withDefault("")),
     CF_ACCESS_TEAM_DOMAIN: Config.string("CF_ACCESS_TEAM_DOMAIN").pipe(Config.withDefault("")),

@@ -8,6 +8,7 @@ import { Button } from "@openheard/ui/components/button";
 import { CopyButton } from "@openheard/ui/components/interior/copy-button";
 import { AttachButton, AttachmentGallery, DraftError, DraftTray, DropOverlay, useImageDrafts } from "@/components/attachments";
 import { Avatar, StatusChip, TeamBadge } from "@/components/bits";
+import { GitHubIssuePanel } from "@/components/github-issue-panel";
 import { SkeletonSwap } from "@/components/interior/skeleton-swap";
 import { RailLabel, Shell } from "@/components/shell";
 import { ErrorState, PostSkeleton } from "@/components/states";
@@ -174,6 +175,7 @@ function PostPage() {
       <div className="px-2.5">
         <CopyButton value={typeof window !== "undefined" ? window.location.href : ""} label="Copy link" copiedLabel="Copied!" />
       </div>
+      {p.github ? <GitHubIssuePanel key={p.id} post={p} integration={p.github} /> : null}
       {admin && p.similar.length ? (
         <section>
           <RailLabel>Also asked for</RailLabel>
