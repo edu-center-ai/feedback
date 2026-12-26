@@ -14,6 +14,8 @@ Call the API at `https://openheard.com/api/v1/` (self-hosted: your own domain). 
 
 A key made with **Limit to this workspace** on reaches only its own workspace, at the root address or the workspace's own (`https://acme.openheard.com/api/v1/`). A workspace the owner does not administer returns `403`, and so does a limited key naming any other workspace.
 
+A key made with **Only create posts** on can call `POST /api/v1/posts` in its own workspace and nothing else, over the API or MCP. It cannot send `author_email`. Use it for an app that forwards posts here.
+
 Revoked keys return `401`.
 
 ### Local dev: generate a key
@@ -44,7 +46,7 @@ Every error returns JSON:
 { "error": "Human-readable message" }
 ```
 
-Status codes: `401` (bad/missing key), `403` (workspace out of reach), `404` (not found), `422` (validation), `405` (wrong method), `500` (server).
+Status codes: `401` (bad/missing key), `403` (workspace or action out of reach), `404` (not found), `422` (validation), `405` (wrong method), `500` (server).
 
 ---
 

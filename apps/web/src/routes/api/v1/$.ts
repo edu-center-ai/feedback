@@ -97,14 +97,17 @@ const getRoutes: RouteHandler = async (request, params) => {
 };
 
 const postRoutes: RouteHandler = async (request, params) => {
-  const ctx = await authenticateApiKey(request);
   const segments = parsePath(params._splat ?? "");
+  const createsPost = segments[0] === "posts" && segments.length === 1;
+  const ctx = await authenticateApiKey(request, undefined, { createsPost });
   const body = await parseJsonBody(request);
   const url = new URL(request.url);
   const ops = await apiOps(ctx, url.origin, url.searchParams.get("workspace"));
   const reply = (data: unknown, status?: number) => apiJsonFor(ops.workspace.id, data, status);
 
-  if (segments[0] === "posts" && segments.length === 1) {
+  if (createsPost) {
+    // This key vouches for nobody, so it cannot post in someone's name.
+    if (ctx.scope === "create_posts" && body.author_email) throw new ApiError(403, "This key cannot name an author.");
     const result = await mutateCreatePost(ops.db, ops.workspace.id, {
       title: body.title as string,
       body: body.body as string | undefined,

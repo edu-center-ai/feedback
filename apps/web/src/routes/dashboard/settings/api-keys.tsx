@@ -8,6 +8,7 @@ import { ClaudeLogo, CursorLogo, OpenAILogo } from "@/components/admin/agent-log
 import { SectionHead, Toggle } from "@/components/admin/panel";
 import { createApiKey, listApiKeys, revokeApiKey } from "@/functions/settings";
 import { since } from "@/lib/time";
+import type { ApiKeyScope } from "@openheard/db";
 import { cn } from "@openheard/ui/lib/utils";
 import { PageHead } from "@/routes/dashboard/settings";
 
@@ -22,9 +23,10 @@ function ApiKeys() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [limited, setLimited] = useState(false);
-  const scope = limited ? "workspace" : "account";
+  const [postsOnly, setPostsOnly] = useState(false);
+  const scope = postsOnly ? "create_posts" : limited ? "workspace" : "account";
   const [fresh, setFresh] = useState<string | null>(null);
-  const [freshScope, setFreshScope] = useState<Scope>("account");
+  const [freshScope, setFreshScope] = useState<ApiKeyScope>("account");
   const [busy, setBusy] = useState(false);
   const live = keys.filter((k) => !k.revokedAt);
 
@@ -56,13 +58,24 @@ function ApiKeys() {
           </Button>
         </div>
         <div className="flex items-center gap-2.5">
-          <Toggle on={limited} onChange={setLimited} label="Limit to this workspace" />
-          <span className="text-[13px] font-semibold">Limit to this workspace</span>
-          <span className="text-xs text-faint">Use it for a key you share with a teammate or a script.</span>
+          <Toggle on={postsOnly} onChange={setPostsOnly} label="Only create posts" />
+          <span className="text-[13px] font-semibold">Only create posts</span>
+          <span className="text-xs text-faint">For an app that sends posts here. It cannot read or change anything.</span>
         </div>
+        {postsOnly ? null : (
+          <div className="flex items-center gap-2.5">
+            <Toggle on={limited} onChange={setLimited} label="Limit to this workspace" />
+            <span className="text-[13px] font-semibold">Limit to this workspace</span>
+            <span className="text-xs text-faint">Use it for a key you share with a teammate or a script.</span>
+          </div>
+        )}
       </form>
 
-      <Connect fresh={fresh} scope={fresh ? freshScope : scope} rootDomain={rootDomain} onDone={() => setFresh(null)} />
+      {(fresh ? freshScope : scope) === "create_posts" ? (
+        fresh ? <PostsOnlyKey value={fresh} onDone={() => setFresh(null)} /> : null
+      ) : (
+        <Connect fresh={fresh} scope={(fresh ? freshScope : scope) === "account" ? "account" : "workspace"} rootDomain={rootDomain} onDone={() => setFresh(null)} />
+      )}
 
       <SectionHead title="Active keys" right={<span className="text-xs text-faint">{live.length}</span>} />
       {live.length === 0 ? <p className="border-t py-4 text-sm text-faint">No keys yet.</p> : null}
@@ -72,6 +85,7 @@ function ApiKeys() {
             <span className="text-[13px] font-semibold">{k.name}</span>
             <span className="text-[11px] text-faint">
               {k.prefix}… · {k.scope === "account" ? "All your workspaces" : `Only ${workspaceName}`}
+              {k.scope === "create_posts" ? " · Only create posts" : ""}
             </span>
           </div>
           <span className="text-xs text-faint">{k.lastUsedAt ? `used ${since(k.lastUsedAt)}` : "never used"}</span>
@@ -110,6 +124,18 @@ function CopyBlock({ label, help, text, disabled }: { label: string; help: strin
   );
 }
 
+// Agents need more than this key allows, so it comes without the connect steps.
+function PostsOnlyKey({ value, onDone }: { value: string; onDone: () => void }) {
+  return (
+    <div className="mb-6 flex flex-col gap-3 rounded-lg border border-status-shipped/30 bg-status-shipped/5 px-4 py-3.5">
+      <CopyBlock label="Your key is ready. Copy it now; it is shown once." help="Send it as a Bearer token with POST /api/v1/posts." text={value} />
+      <Button size="sm" variant="ghost" className="self-end" onClick={onDone}>
+        Done
+      </Button>
+    </div>
+  );
+}
+
 type Agent = "claude" | "cursor" | "codex" | "other";
 
 const AGENTS: { id: Agent; label: string; Logo: ((p: { className?: string }) => React.ReactNode) | null }[] = [
@@ -119,7 +145,7 @@ const AGENTS: { id: Agent; label: string; Logo: ((p: { className?: string }) => 
   { id: "other", label: "Other", Logo: null },
 ];
 
-type Scope = "workspace" | "account";
+type Scope = Exclude<ApiKeyScope, "create_posts">;
 
 // Keys for all workspaces connect at the root domain; a key limited to one
 // workspace keeps that workspace's own address.

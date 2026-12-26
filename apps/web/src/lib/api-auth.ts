@@ -8,7 +8,8 @@ import type { Actor, OpCtx } from "./ops/context";
 
 // A workspace key reaches only its own workspace. An account key acts for the
 // person who made it, in any workspace they administer; `workspaceId` is the
-// one it was made in, used when a call names none.
+// one it was made in, used when a call names none. A create_posts key only adds
+// posts to its own workspace.
 export type ApiContext = {
   db: Db;
   workspaceId: string;
@@ -26,7 +27,9 @@ async function sha256(s: string) {
 // limited to the one it was made in.
 export const apiKeyInput = z.object({ name: z.string().trim().min(1).max(40), scope: z.enum(API_KEY_SCOPES).default("account") });
 
-export async function authenticateApiKey(request: Request, db: Db = createDb()): Promise<ApiContext> {
+// Only the call that creates a post passes `createsPost`, so every other API and
+// MCP call refuses a create_posts key.
+export async function authenticateApiKey(request: Request, db: Db = createDb(), { createsPost = false } = {}): Promise<ApiContext> {
   const auth = request.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) {
     throw new ApiError(401, "Missing or invalid Authorization header. Use: Bearer <api-key>");
@@ -51,6 +54,10 @@ export async function authenticateApiKey(request: Request, db: Db = createDb()):
     throw new ApiError(401, "This account key has no owner any more. Create a new one.");
   }
 
+  if (key.scope === "create_posts" && !createsPost) {
+    throw new ApiError(403, "This key can only create posts.");
+  }
+
   const [ws] = await db.select({ id: workspace.id }).from(workspace).where(eq(workspace.id, key.workspaceId)).limit(1);
   if (!ws) {
     throw new ApiError(401, "Workspace not found");
@@ -69,7 +76,7 @@ export async function authenticateApiKey(request: Request, db: Db = createDb()):
 export async function resolveApiWorkspace(ctx: ApiContext, slug?: string | null): Promise<{ workspace: typeof workspace.$inferSelect; actor: Actor | null }> {
   const { db } = ctx;
   const target = slug?.trim().toLowerCase() || ctx.workspaceId;
-  if (ctx.scope === "workspace" && target !== ctx.workspaceId) {
+  if (ctx.scope !== "account" && target !== ctx.workspaceId) {
     throw new ApiError(403, `This key only reaches workspace '${ctx.workspaceId}'. To work across workspaces, create a key in Settings > API keys with 'Limit to this workspace' off.`);
   }
   let actor: Actor | null = null;

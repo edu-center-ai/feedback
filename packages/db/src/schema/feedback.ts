@@ -368,7 +368,7 @@ export const widgetToken = sqliteTable(
   (t) => [index("widget_token_user_idx").on(t.userId)],
 );
 
-export const API_KEY_SCOPES = ["workspace", "account"] as const;
+export const API_KEY_SCOPES = ["workspace", "account", "create_posts"] as const;
 export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];
 
 export const apiKey = sqliteTable(
@@ -383,6 +383,7 @@ export const apiKey = sqliteTable(
     hash: text("hash").notNull(),
     // "workspace" keys reach only workspace_id. "account" keys act for their
     // creator in any workspace they administer; workspace_id is the default.
+    // "create_posts" keys only add posts to workspace_id and read nothing.
     scope: text("scope", { enum: API_KEY_SCOPES }).notNull().default("workspace"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
