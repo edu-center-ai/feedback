@@ -22,13 +22,17 @@ export const Route = createFileRoute("/dashboard/settings")({
   pendingComponent: DashboardPanelSkeleton,
 });
 
+// This hub takes no payments, and its widget may not be embedded in the
+// FlowCenter app (docs/flowcenter-deploy.md). Menu only; the pages still work.
+const UNUSED_SETTINGS = ["billing", "widget"];
+
 function SettingsLayout() {
   const { pathname } = useLocation();
   const root = useLoaderData({ from: "__root__" });
   // The demo hands admin to anyone, so the settings that spend money, show
   // member emails or outlive the nightly reset are not there at all.
   const locked = isDemo(root.workspace) ? (DEMO_HIDDEN_SETTINGS as readonly string[]) : [];
-  const groups = SETTINGS_NAV.map((g) => ({ group: g.group, items: g.items.filter(([slug]) => !locked.includes(slug)) })).filter((g) => g.items.length > 0);
+  const groups = SETTINGS_NAV.map((g) => ({ group: g.group, items: g.items.filter(([slug]) => !locked.includes(slug) && !UNUSED_SETTINGS.includes(slug)) })).filter((g) => g.items.length > 0);
   const onLocked = locked.some((slug) => pathname === `/dashboard/settings/${slug}`);
   return (
     <Panel title="Settings" className="flex flex-col md:flex-row">

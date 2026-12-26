@@ -10,6 +10,7 @@ import { searchHelp } from "@/functions/help";
 import { createPost, searchPosts } from "@/functions/posts";
 import { MAX_IMAGES, type AttachmentView } from "@/lib/attachments";
 import { isDemo } from "@/lib/demo";
+import { POST_TEMPLATE, withoutBlanks } from "@/lib/post-template";
 import { openSignIn } from "@/lib/pending-action";
 import { findStatus, useStatuses } from "@/lib/status";
 
@@ -58,7 +59,7 @@ export function NewPostDialog({
   const navigate = useNavigate();
   const router = useRouter();
   const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(POST_TEMPLATE);
   const [boardId, setBoardId] = useState(defaultBoard ?? boards[0]?.id ?? "");
   const [similar, setSimilar] = useState<Similar>([]);
   const [articles, setArticles] = useState<Awaited<ReturnType<typeof searchHelp>>>([]);
@@ -105,7 +106,7 @@ export function NewPostDialog({
       return;
     }
     const postTitle = title.trim();
-    const postBody = body;
+    const postBody = withoutBlanks(body);
     const postBoardId = board?.id ?? "";
     const postBoardName = board?.name ?? "";
 
@@ -134,7 +135,7 @@ export function NewPostDialog({
     onOptimisticPost?.(tempPost);
     onOpenChange(false);
     setTitle("");
-    setBody("");
+    setBody(POST_TEMPLATE);
     images.reset();
 
     createPost({ data: { boardId: postBoardId, title: postTitle, body: postBody, tags: [], attachments } })
@@ -148,7 +149,7 @@ export function NewPostDialog({
         onOptimisticPost?.(null);
         // Keep the draft for the next time the composer opens.
         setTitle((t) => t || postTitle);
-        setBody((b) => b || postBody);
+        setBody((b) => (b === POST_TEMPLATE ? body : b));
         images.restore(saved);
         toast.error(err instanceof Error ? err.message : "Could not post");
       });
@@ -180,7 +181,9 @@ export function NewPostDialog({
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
+                // Start under the first question.
                 bodyRef.current?.focus();
+                if (body === POST_TEMPLATE) bodyRef.current?.setSelectionRange(body.indexOf("\n") + 1, body.indexOf("\n") + 1);
               }
               onKey(e);
             }}
@@ -194,11 +197,12 @@ export function NewPostDialog({
             value={body}
             onChange={(e) => setBody(e.target.value)}
             onKeyDown={onKey}
-            rows={3}
-            placeholder="Mô tả đề xuất. Không nhập dữ liệu của trung tâm, học viên hoặc thông tin cá nhân."
+            rows={9}
+            placeholder="Mô tả đề xuất"
             aria-label="Post details"
             className="w-full resize-none bg-transparent text-[14px] leading-[1.55] text-muted-foreground outline-none placeholder:text-faint"
           />
+          <p className="text-xs text-muted-foreground">Không nhập dữ liệu của trung tâm, học viên hoặc thông tin cá nhân.</p>
         </div>
 
         {similar.length ? (
