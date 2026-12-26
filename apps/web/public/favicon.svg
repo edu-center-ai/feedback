@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-<rect width="1024" height="1024" rx="220" fill="#0d0d0f"/>
-<g fill="#ffffff" transform="translate(-50.2,-38.6) scale(1.0598)"><g transform="translate(0,1024) scale(0.1,-0.1)"><path d="M4565 7539 c-1028 -124 -1977 -945 -2495 -2161 -268 -627 -397 -1322 -315 -1698 136 -619 684 -988 1630 -1094 511 -58 1567 -58 2148 0 1006 100 1565 463 1675 1089 l17 93 59 -45 c116 -87 219 -123 356 -123 161 0 281 51 401 170 106 106 144 174 259 470 50 131 122 266 235 450 117 190 168 287 224 427 166 422 163 866 -9 1218 -395 812 -1445 737 -1983 -143 l-51 -83 -42 126 c-235 698 -784 1166 -1514 1291 -114 19 -477 27 -595 13z m3336 -1458 c59 -60 39 -111 -91 -230 -242 -222 -350 -471 -350 -811 0 -152 14 -260 52 -400 40 -146 43 -209 9 -226 -56 -29 -115 27 -182 172 -131 283 -156 685 -63 987 98 319 314 534 537 536 52 1 62 -2 88 -28z m-1764 -1927 c204 -119 114 -424 -125 -424 -119 0 -222 104 -222 225 0 181 190 291 347 199z m-3161 -53 c113 -52 164 -192 110 -307 -96 -206 -403 -156 -440 71 -28 168 169 309 330 236z"/></g></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#F0EAFF"/><stop offset=".55" stop-color="#E8DFFB"/><stop offset="1" stop-color="#D7C9F5"/></linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#A58BD9"/><stop offset="1" stop-color="#CEBDF3"/></linearGradient>
+    <linearGradient id="eye" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#391483"/><stop offset="1" stop-color="#4B249A"/></linearGradient>
+  </defs>
+  <path fill="url(#fold)" d="M14 122H178V150C178 171 164 180 151 180C140 180 130 175 123 166C116 176 107 181 96 181C85 181 76 176 69 166C62 175 52 180 41 180C27 180 14 168 14 150Z"/>
+  <path fill="url(#body)" d="M54 11H138C160 11 178 29 178 51V130C178 148 165 162 150 162C136 162 126 153 123 139C119 154 110 164 96 164C82 164 72 154 69 139C65 153 55 162 41 162C26 162 14 149 14 131V51C14 29 32 11 54 11Z"/>
+  <rect x="62" y="59" width="19" height="46" rx="9.5" fill="url(#eye)"/>
+  <rect x="116" y="59" width="19" height="46" rx="9.5" fill="url(#eye)"/>
 </svg>

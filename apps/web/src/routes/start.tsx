@@ -65,7 +65,7 @@ export const Route = createFileRoute("/start")({
     }
     return { user };
   },
-  head: () => ({ meta: [{ title: "Get started · openheard" }] }),
+  head: () => ({ meta: [{ title: "Get started · FlowCenter" }] }),
   component: StartPage,
 });
 

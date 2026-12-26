@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://openheard.com"><img src="apps/web/public/favicon.svg" alt="openheard" width="56" /></a>
+  <a href="https://flowcenter-feedback.zura-tran.workers.dev"><img src="apps/web/public/favicon.svg" alt="FlowCenter" width="56" /></a>
 </p>
 
 <h1 align="center">openheard</h1>

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/new")({
   beforeLoad: async () => {
     if (!(await getUser())) throw redirect({ to: "/login" });
   },
-  head: () => ({ meta: [{ title: "New workspace · openheard" }] }),
+  head: () => ({ meta: [{ title: "New workspace · FlowCenter" }] }),
   component: NewWorkspace,
 });
 
@@ -25,7 +25,7 @@ function NewWorkspace() {
   const hasExistingWorkspace = !!ownWorkspaces && ownWorkspaces.length > 0;
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-5 py-16">
-      <a href="/" aria-label="openheard home">
+      <a href="/" aria-label="FlowCenter home">
         <Logo size={32} />
       </a>
       <WorkspaceForm

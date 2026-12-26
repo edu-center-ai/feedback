@@ -167,7 +167,7 @@ export function ChangelogSkeleton() {
 
 export function DashboardShellSkeleton() {
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#0a0a0b] text-foreground">
+    <div className="flex h-dvh overflow-hidden bg-sidebar text-foreground">
       <aside className="hidden w-60 shrink-0 md:block">
         <div className="flex h-full flex-col px-4 pt-3.5 pb-4">
           <Skeleton className="mb-1 h-7 w-28 rounded-md" />

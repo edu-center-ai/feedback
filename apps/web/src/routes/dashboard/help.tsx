@@ -31,7 +31,7 @@ export const Route = createFileRoute("/dashboard/help")({
   }),
   loaderDeps: () => ({}),
   loader: () => listHelpAdmin(),
-  head: () => ({ meta: [{ title: "Help center · openheard" }] }),
+  head: () => ({ meta: [{ title: "Help center · FlowCenter" }] }),
   component: HelpPage,
   errorComponent: ({ error }) => <DashboardErrorState message={(error as Error)?.message} retry="/dashboard/help" />,
   pendingComponent: DashboardPanelSkeleton,

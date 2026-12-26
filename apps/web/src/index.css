@@ -52,6 +52,34 @@ html[data-brand].dark {
   --faint: #85858f;
 }
 
+/* The dashboard matches the Flowcenter app's dark mode. */
+html[data-admin].dark {
+  --sidebar: #11111b;
+  --background: #181825;
+  --foreground: #cdd6f4;
+  --card: #1e1e2e;
+  --card-foreground: #cdd6f4;
+  --popover: #1e1e2e;
+  --popover-foreground: #cdd6f4;
+  --primary: #5a4fe0;
+  --primary-foreground: #ffffff;
+  --secondary: #313244;
+  --secondary-foreground: #cdd6f4;
+  --muted: #313244;
+  --muted-foreground: #a6adc8;
+  --faint: #8c92ad;
+  --accent: #323260;
+  --accent-foreground: #b4befe;
+  --border: #3b3d4f;
+  --input: #585b70;
+  --ring: #b4befe;
+  --link: #a7a0ff;
+  --cta: #5a4fe0;
+  --cta-foreground: #ffffff;
+  --cta-hover: #6c62e8;
+  --cta-active: #4a40c4;
+}
+
 /* A public board with a brand colour: the main call to action wears it,
    with white or near-black text, whichever reads. */
 [data-brand] .brand-cta {

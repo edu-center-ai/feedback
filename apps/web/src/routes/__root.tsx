@@ -52,7 +52,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       { rel: "stylesheet", href: appCss },
       // The workspace logo is the tab icon once one is set.
       logo ? { rel: "icon", href: logo } : { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "apple-touch-icon", href: logo || "/apple-touch-icon.png" },
+      // iOS ignores SVG home-screen icons.
+      { rel: "apple-touch-icon", href: logo && !logo.endsWith(".svg") ? logo : "/apple-touch-icon.png" },
     ],
     // Analytics only when a client id is set at build time, so self-hosters send nothing by default.
     scripts: OPENPANEL_CLIENT_ID && !embedded
@@ -86,7 +87,7 @@ function NoBoard({ missingWorkspace, rootDomain, signedIn }: MissingWorkspace) {
   const home = `https://${rootDomain ?? "openheard.com"}`;
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-24 text-center">
-      <a href={home} aria-label="openheard home" className="mb-3">
+      <a href={home} aria-label="FlowCenter home" className="mb-3">
         <Logo size={32} />
       </a>
       <h1 className="text-xl font-semibold">There is no board here yet</h1>
@@ -137,7 +138,8 @@ function RootDocument() {
   const workspaceTheme = data?.workspace.theme === "light" ? "light" : "dark";
   const visitor = useVisitorTheme(data?.workspace.id ?? "", workspaceTheme, visitorPage && !!data);
   const theme = widget ? (pathname === "/widget" && widgetTheme === "light" ? "" : "dark") : visitorPage ? (visitor.dark ? "dark" : "") : "dark";
-  // Workspace accent applies to the public board only; the dashboard keeps ours.
+  // Workspace accent applies to the public board only; the dashboard
+  // wears the Flowcenter app's dark palette (html[data-admin] in index.css).
   const accentColor = !admin ? data?.workspace.accent : null;
   const accent = accentColor
     ? ({ "--link": accentColor, "--ring": accentColor, "--link-foreground": brandForeground(accentColor) } as React.CSSProperties)
@@ -162,7 +164,7 @@ function RootDocument() {
   return (
     // The head script may change the class before hydration, so React is
     // told not to flag the difference on <html>.
-    <html lang={visitorPage ? "vi" : "en"} className={theme} style={accent} data-brand={accentColor && visitorPage ? "" : undefined} suppressHydrationWarning>
+    <html lang={visitorPage ? "vi" : "en"} className={theme} style={accent} data-brand={accentColor && visitorPage ? "" : undefined} data-admin={admin ? "" : undefined} suppressHydrationWarning>
       <head>
         {visitorPage ? <script dangerouslySetInnerHTML={{ __html: themeScript(data.workspace.id, workspaceTheme) }} /> : null}
         <HeadContent />

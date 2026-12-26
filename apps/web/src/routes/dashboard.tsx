@@ -55,7 +55,7 @@ function AdminLayout() {
       return !o;
     });
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#0a0a0b] text-foreground">
+    <div className="flex h-dvh overflow-hidden bg-sidebar text-foreground">
       {/* Desktop: icon rail always, filter column on Posts when open */}
       <aside className="hidden h-full shrink-0 md:flex" data-admin-sidebar>
         {navOpen ? <AdminSidebar onNewPost={() => setComposing(true)} onCollapse={toggleNav} /> : <AdminRail onExpand={toggleNav} onNewPost={() => setComposing(true)} />}
@@ -64,7 +64,7 @@ function AdminLayout() {
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-60 bg-[#0a0a0b] shadow-lg animate-in slide-in-from-left duration-200">
+          <aside className="absolute inset-y-0 left-0 w-60 bg-sidebar shadow-lg animate-in slide-in-from-left duration-200">
             <AdminSidebar onNewPost={() => { setComposing(true); setMobileOpen(false); }} onCollapse={() => setMobileOpen(false)} />
           </aside>
         </div>
@@ -73,7 +73,7 @@ function AdminLayout() {
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="fixed top-3 left-3 z-40 inline-flex size-9 items-center justify-center rounded-lg bg-[#0a0a0b] text-muted-foreground md:hidden"
+        className="fixed top-3 left-3 z-40 inline-flex size-9 items-center justify-center rounded-lg bg-sidebar text-muted-foreground md:hidden"
         aria-label="Open menu"
       >
         <ListIcon className="size-5" />

@@ -33,7 +33,7 @@ export const Route = createFileRoute("/dashboard/inbox")({
   }),
   loaderDeps: ({ search }) => ({ status: search.status, sort: search.sort, board: search.board, tag: search.tag }),
   loader: async ({ deps }) => ({ list: await listInbox({ data: { status: deps.status, sort: deps.sort ?? "new", board: deps.board, tag: deps.tag } }) }),
-  head: () => ({ meta: [{ title: "Posts · openheard" }] }),
+  head: () => ({ meta: [{ title: "Posts · FlowCenter" }] }),
   component: Inbox,
   errorComponent: ({ error }) => <DashboardErrorState message={(error as Error)?.message} retry="/dashboard/inbox" />,
   pendingComponent: DashboardPanelSkeleton,
