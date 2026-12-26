@@ -9,14 +9,14 @@ const notFound = () => new Response("Not found", { status: 404, headers: { "cont
 // Serves an attached image. The object key starts with the workspace the host
 // names, so another board's image does not resolve here whatever id is asked
 // for. Only an image on content anyone can read is public and cacheable:
-// a fresh upload is its uploader's until published, an internal note is for
+// a fresh upload is its uploader's and the team's until published, an internal note is for
 // the team, and a post awaiting approval is for its author and the team.
 export const Route = createFileRoute("/uploads/$id")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
         if (!ID.test(params.id)) return notFound();
-        const [{ workspaceSlugFromRequest, getSessionContext }, { createDb, attachment, comment, post, status, workspace }, { uploadsBucket, objectKey }, { and, eq, sql }] = await Promise.all([
+        const [{ workspaceSlugFromRequest, getSessionContext }, { createDb, attachment, comment, post, status, workspace }, { onChangelog, uploadsBucket, objectKey }, { and, eq, sql }] = await Promise.all([
           import("@/lib/session"),
           import("@openheard/db"),
           import("@/lib/attachment-db"),
@@ -29,6 +29,7 @@ export const Route = createFileRoute("/uploads/$id")({
             contentType: attachment.contentType,
             uploaderId: attachment.uploaderId,
             claimed: sql<number>`${attachment.postId} is not null or ${attachment.commentId} is not null`,
+            announced: onChangelog(true),
             internal: comment.internal,
             postAuthorId: post.authorId,
             statusKind: status.kind,
@@ -44,11 +45,11 @@ export const Route = createFileRoute("/uploads/$id")({
         if (!row || row.key !== objectKey(workspaceId, params.id)) return notFound();
 
         const unclaimed = !row.claimed;
-        const isPublic = isPublicImage({ ...row, claimed: !unclaimed });
+        const isPublic = !!row.announced || isPublicImage({ ...row, claimed: !unclaimed });
         if (!isPublic) {
           const { user } = await getSessionContext(request);
           const admin = user?.role === "admin";
-          const allowed = unclaimed ? !!user && user.id === row.uploaderId : row.internal ? admin : admin || (!!user && user.id === row.postAuthorId);
+          const allowed = unclaimed ? admin || (!!user && user.id === row.uploaderId) : row.internal ? admin : admin || (!!user && user.id === row.postAuthorId);
           if (!allowed) return notFound();
         }
 

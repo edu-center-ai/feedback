@@ -2,6 +2,8 @@ import { activity, changelogEntry, changelogPost, helpArticle, helpCollection, p
 import type { Db } from "@openheard/db";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 
+import type { Drop } from "@/lib/feature-drops";
+import { checkDrop } from "@/lib/feature-drops-db";
 import { HELP_SLUG, type HelpIcon, uniqueSlug } from "@/lib/help";
 import { removeHelpArticle } from "@/lib/help-db";
 import { notifyIntegrations } from "@/lib/integration-db";
@@ -141,8 +143,9 @@ async function releaseAnnouncement(db: Db, id: number) {
 
 // Saves an entry. Publishing moves its linked posts to done; the first
 // publish emails subscribers and the linked posts' followers, later saves of
-// a published entry stay quiet.
-export async function saveChangelog(ctx: OpCtx, data: { id?: number; title: string; body?: string; version?: string | null; postIds?: number[]; publish: boolean }) {
+// a published entry stay quiet. Without `drop` the announcement fields keep
+// what they had.
+export async function saveChangelog(ctx: OpCtx, data: { id?: number; title: string; body?: string; version?: string | null; postIds?: number[]; publish: boolean; drop?: Drop }) {
   const { db } = ctx;
   const ws = ctx.workspace.id;
   const title = data.title.trim();
@@ -151,15 +154,18 @@ export async function saveChangelog(ctx: OpCtx, data: { id?: number; title: stri
   if (body.length > 20000) throw new OpError("Body is at most 20000 characters");
   const version = data.version?.trim() || null;
   let id = data.id;
-  let wasPublished = false;
-  const values = { workspaceId: ws, title, body, version, authorId: ctx.actor?.id ?? null, publishedAt: data.publish ? new Date() : null };
+  let publishedAt: Date | null = null;
+  const drop = data.drop ? await checkDrop(db, ws, data.drop) : {};
   // Entry and post ids are global. A scoped UPDATE that matches nothing is
   // silent, so prove ownership of everything this touches before writing.
   if (id) {
     const [owned] = await db.select({ id: changelogEntry.id, publishedAt: changelogEntry.publishedAt }).from(changelogEntry).where(and(eq(changelogEntry.id, id), eq(changelogEntry.workspaceId, ws))).limit(1);
     if (!owned) throw new OpError(`Changelog entry ${id} not found`, 404);
-    wasPublished = !!owned.publishedAt;
+    publishedAt = owned.publishedAt;
   }
+  const wasPublished = !!publishedAt;
+  // The publish date sticks, so fixing a typo does not announce the entry again in the app.
+  const values = { workspaceId: ws, title, body, version, authorId: ctx.actor?.id ?? null, publishedAt: data.publish ? (publishedAt ?? new Date()) : null, ...drop };
   const postIds = [...new Set(data.postIds ?? [])];
   if (postIds.length > 50) throw new OpError("Link at most 50 posts");
   if (postIds.length) {

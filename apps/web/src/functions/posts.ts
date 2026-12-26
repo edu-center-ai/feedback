@@ -4,14 +4,14 @@ import { purgeWorkspaceCache } from "@/lib/cache";
 import { listStatuses, statusOfKind } from "@/lib/status-db";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { AttachmentGoneError, claimQuery, reserveAttachments } from "@/lib/attachment-db";
 import { MAX_IMAGES, toAttachmentView } from "@/lib/attachments";
 import { notifyIntegrations } from "@/lib/integration-db";
 import { invalidate } from "@/lib/kv-cache";
-import { addComment as addCommentOp, mergePosts as mergePostsOp, setPinned, setPostEta, setPostStatus, setPostTags, setVote, similarPosts } from "@/lib/ops/posts";
+import { addComment as addCommentOp, mergePosts as mergePostsOp, setPinned, setPostEta, setPostStatus, setPostTags, setVote, similarPosts, textFilter } from "@/lib/ops/posts";
 import { adminOps } from "@/lib/ops/session";
 import { requireUser, sessionMiddleware, widgetSessionMiddleware } from "@/lib/session";
 
@@ -21,10 +21,6 @@ function originFromRequest(): string {
   } catch {
     return "";
   }
-}
-
-function escapeLike(s: string) {
-  return s.replace(/[%_\\]/g, (c) => `\\${c}`);
 }
 
 // Every mutation checks the post is in this workspace before touching it.
@@ -75,12 +71,7 @@ export const listPosts = createServerFn({ method: "GET" })
       reviewKeys.length ? sql`${post.status} not in (${sql.join(reviewKeys.map((k) => sql`${k}`), sql`, `)})` : undefined,
       data.board ? eq(post.boardId, data.board) : undefined,
       data.status ? eq(post.status, data.status) : undefined,
-      data.q
-        ? or(
-            sql`${post.title} like ${`%${escapeLike(data.q)}%`} escape '\\'`,
-            sql`${post.body} like ${`%${escapeLike(data.q)}%`} escape '\\'`,
-          )
-        : undefined,
+      data.q ? await textFilter(db, context.workspace.id, data.q) : undefined,
       data.tag
         ? inArray(post.id, db.select({ id: postTag.postId }).from(postTag).where(eq(postTag.tagId, data.tag)))
         : undefined,
@@ -163,7 +154,7 @@ export const getPost = createServerFn({ method: "GET" })
       ? (await db.select({ userId: vote.userId }).from(vote).where(and(eq(vote.postId, p.id), eq(vote.userId, context.user.id)))).length > 0
       : false;
     // Merge candidates: posts whose titles share a word of 5+ letters.
-    const similar = (await similarPosts({ db, workspace: context.workspace, actor: null, origin: "" }, p.title, { excludeId: p.id, limit: 3 })).map(({ id, title, voteCount }) => ({ id, title, voteCount }));
+    const similar = (await similarPosts({ db, workspace: context.workspace }, p.title, { excludeId: p.id, limit: 3 })).map(({ id, title, voteCount }) => ({ id, title, voteCount }));
     const mergedInto = p.mergedIntoId
       ? await db.query.post.findFirst({ where: eq(post.id, p.mergedIntoId), columns: { id: true, title: true } })
       : null;
@@ -393,27 +384,10 @@ export const searchPosts = createServerFn({ method: "GET" })
   .validator((d: unknown) => z.object({ q: z.string().trim().min(1).max(80) }).parse(d))
   .handler(async ({ data, context }) => {
     const db = createDb();
-    // Match on words, not the whole phrase, so "Slack notification for new
-    // posts" still finds "Slack notification when a post changes status".
-    const words = data.q.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
-    const terms = words.length ? words.slice(0, 5) : [data.q.toLowerCase()];
-    const escaped = terms.map(escapeLike);
     // Posts waiting for approval stay out of everyone's search but the team's, as on the board.
     const reviewKeys = context.workspace.requireApproval && context.user?.role !== "admin"
       ? (await listStatuses(db, context.workspace.id)).filter((s) => s.kind === "review").map((s) => s.key)
       : [];
-    const hits = sql.join(escaped.map((w) => sql`(lower(${post.title}) like ${"%" + w + "%"} escape '\\')`), sql` + `);
-    return db
-      .select({ id: post.id, title: post.title, voteCount: post.voteCount, status: post.status })
-      .from(post)
-      .where(
-        and(
-          eq(post.workspaceId, context.workspace.id),
-          sql`${post.mergedIntoId} is null`,
-          reviewKeys.length ? sql`${post.status} not in (${sql.join(reviewKeys.map((k) => sql`${k}`), sql`, `)})` : undefined,
-          or(...escaped.map((w) => sql`${post.title} like ${`%${w}%`} escape '\\'`)),
-        ),
-      )
-      .orderBy(desc(hits), desc(post.voteCount))
-      .limit(8);
+    const found = await similarPosts({ db, workspace: context.workspace }, data.q, { limit: 8, hideStatuses: reviewKeys });
+    return found.map(({ shared, ...p }) => p);
   });

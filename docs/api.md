@@ -151,6 +151,8 @@ Create a draft changelog entry. Returns `{ id }` with status `201`.
 }
 ```
 
+To announce the entry inside the FlowCenter app, also pass `audiences` and the fields in [feature-drops.md](feature-drops.md).
+
 ### POST /api/v1/changelog/:id/publish
 
 Publish a draft entry. Linked posts move to the "done" status, and the first publish emails changelog subscribers and the linked posts' followers, as in the dashboard. Publishing an entry that is already out returns `{ ok: true, alreadyPublished: true }` and changes nothing.

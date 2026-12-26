@@ -2,6 +2,8 @@
 // markdown parser. Nothing here touches the database, so routes and
 // components may import it freely.
 
+import { fold } from "./fold";
+
 export const HELP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Collection icons. Stored by name; components/help-icon.tsx maps each to a
@@ -13,10 +15,7 @@ export type HelpIcon = (typeof HELP_ICONS)[number];
 // their base letter; anything else that is not a letter or digit becomes a
 // dash. Empty input gives an empty slug, which callers must replace.
 export function slugify(text: string, max = 80): string {
-  const slug = text
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
+  const slug = fold(text)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   if (slug.length <= max) return slug;
@@ -36,22 +35,6 @@ export function uniqueSlug(base: string, taken: Iterable<string>, fallback = "ar
     const candidate = `${root.slice(0, max - suffix.length).replace(/-+$/, "")}${suffix}`;
     if (!used.has(candidate)) return candidate;
   }
-}
-
-// Words too common to say anything about what an article covers.
-const STOP_WORDS = new Set(
-  "a am an and are as at be but by can could do does doing for from get has have how if in into is it its me my no not of off on or our out own so the then there this that to us we what when where which who why will with would you your".split(" "),
-);
-
-// Lowercased search words worth matching on: at least 2 characters, no stop
-// words, no duplicates, at most `max`. A query made only of stop words falls
-// back to its longest word so "how" still searches for something.
-export function searchTerms(q: string, max = 6): string[] {
-  const words = q.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").match(/[\p{L}\p{N}]+/gu) ?? [];
-  const useful = [...new Set(words.filter((w) => w.length >= 2 && !STOP_WORDS.has(w)))];
-  if (useful.length) return useful.slice(0, max);
-  const longest = words.sort((a, b) => b.length - a.length)[0];
-  return longest ? [longest] : [];
 }
 
 // The part of an address one person controls: the whole IPv4 address, or

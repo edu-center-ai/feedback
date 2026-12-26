@@ -4,9 +4,10 @@
 import type { Db } from "@openheard/db";
 import { user } from "@openheard/db/schema/auth";
 import { helpArticle, helpArticleFeedback, helpCollection } from "@openheard/db/schema/help";
-import { and, asc, desc, eq, notInArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
 
-import { escapeLike, searchTerms, summary } from "./help";
+import { matcher, searchTerms } from "./fold";
+import { summary } from "./help";
 
 export type HelpSearchHit = { id: number; slug: string; title: string; excerpt: string; collection: { slug: string; title: string } | null };
 
@@ -16,49 +17,50 @@ const published = (workspaceId: string) => and(eq(helpArticle.workspaceId, works
 // head of each body keeps a page listing many long articles cheap.
 const bodyHead = sql<string>`substr(${helpArticle.body}, 1, 600)`;
 
-// A title hit is worth three body hits, an excerpt hit two. Each query word
-// scores on its own, so an article matching more of the words ranks higher.
-function scoreFor(terms: string[]): SQL<number> {
-  const parts = terms.map((w) => {
-    const p = `%${escapeLike(w)}%`;
-    return sql`(case when lower(${helpArticle.title}) like ${p} escape '\\' then 3 else 0 end + case when lower(coalesce(${helpArticle.excerpt}, '')) like ${p} escape '\\' then 2 else 0 end + case when lower(${helpArticle.body}) like ${p} escape '\\' then 1 else 0 end)`;
-  });
-  return sql.join(parts, sql` + `) as SQL<number>;
-}
-
-// Published articles only. `minScore` lets the new-post suggestions ask for a
-// stronger match than the search box does: one title word, or two body words.
+// Published articles only. A title hit is worth three body hits, an excerpt
+// hit two, each query word scored on its own. `minScore` lets the new-post
+// suggestions ask for a stronger match than the search box does: one title
+// word or two body words, and two of the words when there are that many.
 export async function searchHelpArticles(db: Db, workspaceId: string, q: string, opts: { limit?: number; minScore?: number } = {}): Promise<HelpSearchHit[]> {
   const terms = searchTerms(q);
   if (!terms.length) return [];
-  const score = scoreFor(terms);
   const rows = await db
     .select({
       id: helpArticle.id,
       slug: helpArticle.slug,
       title: helpArticle.title,
       excerpt: helpArticle.excerpt,
-      body: bodyHead,
-      score: score.as("score"),
+      body: sql<string>`substr(${helpArticle.body}, 1, 20000)`,
       collectionSlug: helpCollection.slug,
       collectionTitle: helpCollection.title,
     })
     .from(helpArticle)
     .leftJoin(helpCollection, eq(helpCollection.id, helpArticle.collectionId))
     .where(published(workspaceId))
-    .orderBy(desc(sql`score`), asc(helpArticle.position), asc(helpArticle.title))
-    .limit(Math.min(Math.max(Math.trunc(Number.isFinite(opts.limit) ? opts.limit! : 8), 1), 25));
-  // The score is worked out once, for the sort. Rows come best first, so
-  // dropping weak ones after the limit leaves the same hits as filtering first.
+    .orderBy(asc(helpArticle.position), asc(helpArticle.title))
+    .limit(500);
+  const limit = Math.min(Math.max(Math.trunc(Number.isFinite(opts.limit) ? opts.limit! : 8), 1), 25);
   const minScore = Math.max(1, opts.minScore ?? 1);
-  return rows.filter((r) => Number(r.score) >= minScore).map((r) => ({
-    id: r.id,
-    slug: r.slug,
-    title: r.title,
-    excerpt: r.excerpt || summary(r.body, 140),
-    collection: r.collectionSlug ? { slug: r.collectionSlug, title: r.collectionTitle! } : null,
-  }));
+  const minWords = minScore > 1 ? Math.min(2, terms.length) : 1;
+  const match = matcher(terms);
+  return rows
+    .map((r) => {
+      const [title, excerpt, body] = [match(r.title), match(r.excerpt ?? ""), match(r.body)];
+      return { r, score: sum(title) * 3 + sum(excerpt) * 2 + sum(body), hits: terms.filter((_, i) => title[i] || excerpt[i] || body[i]).length };
+    })
+    .filter((x) => x.score >= minScore && x.hits >= minWords)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ r }) => ({
+      id: r.id,
+      slug: r.slug,
+      title: r.title,
+      excerpt: r.excerpt || summary(r.body.slice(0, 600), 140),
+      collection: r.collectionSlug ? { slug: r.collectionSlug, title: r.collectionTitle! } : null,
+    }));
 }
+
+const sum = (hits: boolean[]) => hits.filter(Boolean).length;
 
 // Collections in order, each with its published articles. Collections with
 // nothing published are left out; so are uncategorised articles' empty group.

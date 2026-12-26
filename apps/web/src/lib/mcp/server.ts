@@ -6,6 +6,7 @@ import { z } from "zod";
 import { type ApiContext, ApiError, apiOps, workspaceOrigin } from "@/lib/api-auth";
 import { mutateCreatePost, mutateDraftChangelog, mutatePublishChangelog, queryGetPost, queryListPosts } from "@/lib/api-actions";
 import { HELP_ICONS } from "@/lib/help";
+import { dropFromInput, dropInput } from "@/lib/feature-drops";
 import { helpArticleBySlug, searchHelpArticles } from "@/lib/help-db";
 import * as content from "@/lib/ops/content";
 import { type OpCtx, OpError, needActor } from "@/lib/ops/context";
@@ -848,6 +849,7 @@ export function createMcpServer(api: ApiContext, requestOrigin: string) {
           version: e.version,
           publishedAt: e.publishedAt,
           draft: !e.publishedAt,
+          ...(e.audiences ? { audiences: e.audiences, expiresAt: e.expiresAt } : {}),
           ...(a.include_body ? { body: e.body } : { excerpt: excerpt(e.body) }),
           posts: e.posts.map((p) => ({ id: p.id, title: p.title })),
         })),
@@ -860,7 +862,7 @@ export function createMcpServer(api: ApiContext, requestOrigin: string) {
     "draft_changelog",
     {
       title: "Draft changelog entry",
-      description: "Write a changelog entry as a draft, linking the posts it ships. Nothing is sent until publish_changelog.",
+      description: "Write a changelog entry as a draft, linking the posts it ships. Set `audiences` to also announce it inside the FlowCenter app. Nothing is sent until publish_changelog.",
       annotations: WRITE,
     },
     {
@@ -868,8 +870,9 @@ export function createMcpServer(api: ApiContext, requestOrigin: string) {
       body: z.string().max(20000).optional().describe("Markdown body"),
       version: z.string().max(40).optional().describe("Version label, e.g. v1.2.0"),
       post_ids: z.array(z.number().int()).max(50).optional().describe("Posts this release ships"),
+      ...dropInput,
     },
-    async (a, ctx) => mutateDraftChangelog(ctx, { title: a.title, body: a.body, version: a.version, postIds: a.post_ids }),
+    async (a, ctx) => mutateDraftChangelog(ctx, { title: a.title, body: a.body, version: a.version, postIds: a.post_ids, drop: dropFromInput(a) }),
   );
 
   tool(
@@ -881,6 +884,7 @@ export function createMcpServer(api: ApiContext, requestOrigin: string) {
       body: z.string().max(20000).optional().describe("New markdown body"),
       version: z.string().max(40).nullable().optional().describe("New version label; null clears it"),
       post_ids: z.array(z.number().int()).max(50).optional().describe("Replace the linked posts"),
+      ...dropInput,
     },
     async (a, ctx) => {
       const cur = await content.changelogById(ctx, a.id);
@@ -891,6 +895,7 @@ export function createMcpServer(api: ApiContext, requestOrigin: string) {
         version: a.version === undefined ? cur.version : a.version,
         postIds: a.post_ids ?? cur.postIds,
         publish: !!cur.publishedAt,
+        drop: dropFromInput(a, cur),
       });
       return { id: r.id, published: r.published, shipped: r.shipped };
     },
@@ -1033,7 +1038,7 @@ export function createMcpServer(api: ApiContext, requestOrigin: string) {
       let text = a.text;
       if (a.post_id) text = (await posts.ownPost(ctx, a.post_id)).title;
       if (!text) throw new OpError("Pass post_id or text");
-      const rows = await posts.similarPosts(ctx, text, { excludeId: a.post_id, limit: a.limit, minLength: a.post_id ? 5 : 4 });
+      const rows = await posts.similarPosts(ctx, text, { excludeId: a.post_id, limit: a.limit });
       return { for: a.post_id ? { id: a.post_id, title: text } : { text }, candidates: rows.map((r) => ({ id: r.id, title: r.title, votes: r.voteCount, status: r.status, sharedWords: r.shared, url: postLink(ctx, r.id) })) };
     },
   );

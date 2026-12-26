@@ -9,14 +9,14 @@ import {
 } from "@openheard/db";
 import type { Db } from "@openheard/db";
 import { user } from "@openheard/db/schema/auth";
-import { and, desc, eq, isNotNull, or, sql, asc } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql, asc } from "drizzle-orm";
 import { ApiError } from "./api-auth";
 import { toAttachmentView } from "./attachments";
-import { escapeLike } from "./help";
+import type { Drop } from "./feature-drops";
 import { notifyIntegrations } from "./integration-db";
 import { changelogById, saveChangelog } from "./ops/content";
 import type { OpCtx } from "./ops/context";
-import { addComment, setPostStatus } from "./ops/posts";
+import { addComment, setPostStatus, textFilter } from "./ops/posts";
 
 // Re-usable query logic for the HTTP API and MCP server.
 // Does NOT import from functions/* (those depend on TanStack server fns).
@@ -29,14 +29,13 @@ export async function queryListPosts(
 ) {
   const limit = Math.min(Math.max(opts.limit ?? 30, 1), 100);
   const offset = Math.max(opts.offset ?? 0, 0);
-  const query = opts.q ? `%${escapeLike(opts.q)}%` : undefined;
 
   const where = and(
     eq(post.workspaceId, workspaceId),
     sql`${post.mergedIntoId} is null`,
     opts.board ? eq(post.boardId, opts.board) : undefined,
     opts.status ? eq(post.status, opts.status) : undefined,
-    query ? or(sql`${post.title} like ${query} escape '\\'`, sql`${post.body} like ${query} escape '\\'`) : undefined,
+    opts.q ? await textFilter(db, workspaceId, opts.q) : undefined,
   );
 
   const ageDays = sql`(julianday('now') - julianday(${post.createdAt} / 1000, 'unixepoch'))`;
@@ -229,7 +228,7 @@ export async function queryChangelog(db: Db, workspaceId: string) {
   }));
 }
 
-export async function mutateDraftChangelog(ctx: OpCtx, data: { title: string; body?: string; version?: string; postIds?: number[] }) {
+export async function mutateDraftChangelog(ctx: OpCtx, data: { title: string; body?: string; version?: string; postIds?: number[]; drop?: Drop }) {
   const { id } = await saveChangelog(ctx, { ...data, publish: false });
   return { id };
 }

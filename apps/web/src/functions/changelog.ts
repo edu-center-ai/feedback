@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import type { Drop } from "@/lib/feature-drops";
 import * as content from "@/lib/ops/content";
 import { adminOps } from "@/lib/ops/session";
 import { sessionMiddleware, widgetSessionMiddleware } from "@/lib/session";
@@ -31,6 +32,8 @@ export const saveChangelog = createServerFn({ method: "POST" })
         version: z.string().trim().max(40).optional(),
         postIds: z.array(z.number().int()).max(50).default([]),
         publish: z.boolean().default(true),
+        // checkDrop validates it, with messages people can read.
+        drop: z.custom<Drop>().optional(),
       })
       .parse(d),
   )

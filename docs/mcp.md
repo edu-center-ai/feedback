@@ -175,7 +175,7 @@ Every workspace tool also takes `workspace`. Without it a tool acts on the key's
 | Tool | What it does | Kind |
 |------|--------------|------|
 | `list_changelog` | List changelog entries newest first, drafts included, with linked posts. | read |
-| `draft_changelog` | Write a changelog entry as a draft, linking the posts it ships. | write |
+| `draft_changelog` | Write a changelog entry as a draft, linking the posts it ships. `audiences` also announces it in the FlowCenter app ([docs](feature-drops.md)). | write |
 | `update_changelog` | Edit a changelog entry. | write |
 | `publish_changelog` | Publish a draft. | write |
 | `delete_changelog` | Delete a changelog entry. | needs `confirm: true` |

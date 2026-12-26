@@ -66,6 +66,15 @@ describe("searchHelpArticles", () => {
     expect(await searchHelpArticles(db, "acme", "_")).toEqual([]);
   });
 
+  it("finds Vietnamese articles without accents, and not by one shared syllable", async () => {
+    await db.insert(schema.helpArticle).values([
+      { workspaceId: "acme", slug: "diem-danh", title: "Điểm danh học viên", body: "", status: "published" },
+      { workspaceId: "acme", slug: "danh-sach", title: "Danh sách lớp", body: "", status: "published" },
+    ]);
+    expect((await searchHelpArticles(db, "acme", "DIEM DANH")).map((h) => h.slug)).toEqual(["diem-danh", "danh-sach"]);
+    expect((await searchHelpArticles(db, "acme", "Điểm danh bằng QR", { minScore: 2 })).map((h) => h.slug)).toEqual(["diem-danh"]);
+  });
+
   it("asks suggestions for a stronger match", async () => {
     // "pdf" only appears in one body: fine for search, too weak to suggest.
     expect((await searchHelpArticles(db, "acme", "pdf")).map((h) => h.slug)).toEqual(["invoices"]);

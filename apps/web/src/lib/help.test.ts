@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { type Block, HELP_SLUG, escapeLike, networkOf, parseInline, parseMarkdown, safeHref, safeImage, searchTerms, slugify, summary, tableOfContents, uniqueSlug } from "./help";
+import { type Block, HELP_SLUG, escapeLike, networkOf, parseInline, parseMarkdown, safeHref, safeImage, slugify, summary, tableOfContents, uniqueSlug } from "./help";
+import { matcher, searchTerms } from "./fold";
 
 describe("slugify", () => {
   it("lowercases and dashes", () => {
@@ -78,7 +79,7 @@ describe("searchTerms", () => {
   });
 
   it("strips accents so queries match either spelling", () => {
-    expect(searchTerms("Résumé")).toEqual(["resume"]);
+    expect(matcher(searchTerms("Résumé"))("resume tips")).toEqual([true]);
   });
 });
 

@@ -1,8 +1,10 @@
 import { activity, attachment, board, changelogPost, comment, post, postTag, tag, vote } from "@openheard/db";
+import type { Db } from "@openheard/db";
 import { and, desc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 
 import { claimQuery, reserveAttachments } from "@/lib/attachment-db";
 import { AttachmentGoneError } from "@/lib/attachment-db";
+import { SCAN_LIMIT, fold, rankTitles } from "@/lib/fold";
 import { notifyIntegrations } from "@/lib/integration-db";
 import { buildStatusEmails, deliver, inBackground } from "@/lib/notify";
 import { listStatuses, statusOfKind } from "@/lib/status-db";
@@ -269,23 +271,30 @@ export async function listComments(ctx: OpCtx, postId: number, opts: { internal?
 
 // Posts whose titles share words with `text`, most shared words then most
 // votes first. The same matching the post page uses for merge candidates.
-export async function similarPosts(ctx: OpCtx, text: string, opts: { excludeId?: number; limit?: number; minLength?: number } = {}) {
-  const words = [...new Set(text.toLowerCase().match(new RegExp(`[a-z0-9]{${opts.minLength ?? 5},}`, "g")) ?? [])].slice(0, 6);
-  if (!words.length) return [];
-  const escaped = words.map(escapeLike);
-  const hits = sql.join(escaped.map((w) => sql`(lower(${post.title}) like ${"%" + w + "%"} escape '\\')`), sql` + `);
+export async function similarPosts(ctx: Pick<OpCtx, "db" | "workspace">, text: string, opts: { excludeId?: number; limit?: number; hideStatuses?: string[] } = {}) {
   const rows = await ctx.db
-    .select({ id: post.id, title: post.title, voteCount: post.voteCount, status: post.status, shared: sql<number>`${hits}` })
+    .select({ id: post.id, title: post.title, voteCount: post.voteCount, status: post.status })
     .from(post)
     .where(
       and(
         eq(post.workspaceId, ctx.workspace.id),
         opts.excludeId ? sql`${post.id} != ${opts.excludeId}` : undefined,
         sql`${post.mergedIntoId} is null`,
-        or(...escaped.map((w) => sql`${post.title} like ${`%${w}%`} escape '\\'`)),
+        opts.hideStatuses?.length ? notInArray(post.status, opts.hideStatuses) : undefined,
       ),
     )
-    .orderBy(desc(hits), desc(post.voteCount))
-    .limit(opts.limit ?? 3);
-  return rows;
+    .orderBy(desc(post.id))
+    .limit(SCAN_LIMIT);
+  return rankTitles(rows, text, opts.limit ?? 3);
+}
+
+// Posts whose title or body contains `q`, whatever its accents or case. The
+// folded ids go in as one JSON value, since D1 allows 100 bound values. Posts
+// older than the newest SCAN_LIMIT still match on SQLite's own terms.
+export async function textFilter(db: Db, workspaceId: string, q: string) {
+  const want = fold(q);
+  const rows = await db.select({ id: post.id, title: post.title, body: post.body }).from(post).where(eq(post.workspaceId, workspaceId)).orderBy(desc(post.id)).limit(SCAN_LIMIT);
+  const ids = rows.filter((r) => fold(r.title).includes(want) || fold(r.body).includes(want)).map((r) => r.id);
+  const like = `%${escapeLike(q)}%`;
+  return sql`(${post.title} like ${like} escape '\\' or ${post.body} like ${like} escape '\\' or ${post.id} in (select value from json_each(${JSON.stringify(ids)})))`;
 }

@@ -1,4 +1,4 @@
-const PUBLIC_PATHS = ["/", "/roadmap", "/changelog", "/widget.json"];
+const PUBLIC_PATHS = ["/", "/roadmap", "/changelog", "/widget.json", "/feature-drops.json"];
 const PUBLIC_PATH_PREFIXES = ["/p/"];
 const PRIVATE_PATHS = ["/dashboard", "/login", "/api", "/new", "/welcome", "/settings", "/demo"];
 
@@ -7,11 +7,11 @@ export function isPublicCacheable(pathname: string): boolean {
   return PUBLIC_PATH_PREFIXES.some((p) => pathname.startsWith(p));
 }
 
-// The widget's metadata is fetched on every host page view, from any origin,
+// These JSON files are fetched by other apps, from any origin,
 // with whatever query string the caller likes. Only `ws` (local dev) changes
 // the answer, so everything else is dropped from its cache key.
 export function edgeCacheKey(url: URL): string {
-  if (url.pathname !== "/widget.json") return url.toString();
+  if (!url.pathname.endsWith(".json")) return url.toString();
   const ws = url.searchParams.get("ws");
   return url.origin + url.pathname + (ws ? `?ws=${encodeURIComponent(ws)}` : "");
 }

@@ -1,6 +1,6 @@
 // Storing, claiming and deleting image attachments. Server only: it pulls in
 // the database and the R2 binding, so routes reach it through a dynamic import.
-import { attachment, workspace, type Db } from "@openheard/db";
+import { attachment, changelogEntry, workspace, type Db } from "@openheard/db";
 import { env } from "@openheard/env/server";
 import { and, eq, inArray, isNull, like, lt, sql, type SQL } from "drizzle-orm";
 
@@ -121,9 +121,13 @@ export async function removeAttachments(db: Db, where: SQL) {
   }
 }
 
+// An upload a changelog entry shows. Entries point at the image by its path.
+export const onChangelog = (published = false) =>
+  sql<number>`exists (select 1 from ${changelogEntry} where ${changelogEntry.workspaceId} = ${attachment.workspaceId} and ${changelogEntry.imageUrl} = '/uploads/' || ${attachment.id}${published ? sql` and ${changelogEntry.publishedAt} is not null` : sql``})`;
+
 // Uploads nobody published: pasted into a composer that was then closed.
 export function sweepUnclaimed(db: Db, olderThan = DAY) {
-  return removeAttachments(db, and(isNull(attachment.postId), isNull(attachment.commentId), lt(attachment.createdAt, new Date(Date.now() - olderThan)))!);
+  return removeAttachments(db, and(isNull(attachment.postId), isNull(attachment.commentId), sql`not ${onChangelog()}`, lt(attachment.createdAt, new Date(Date.now() - olderThan)))!);
 }
 
 // Objects whose row is gone. Posts, boards and workspaces cascade their rows

@@ -13,6 +13,7 @@ import {
   mutateDraftChangelog,
   mutatePublishChangelog,
 } from "@/lib/api-actions";
+import { dropFromInput } from "@/lib/feature-drops";
 import { helpArticleBySlug, helpCenterIndex, searchHelpArticles } from "@/lib/help-db";
 
 type RouteHandler = (request: Request, params: Record<string, string>) => Promise<Response>;
@@ -133,6 +134,7 @@ const postRoutes: RouteHandler = async (request, params) => {
       body: body.body as string | undefined,
       version: body.version as string | undefined,
       postIds: body.post_ids as number[] | undefined,
+      drop: dropFromInput(body),
     });
     return reply(result, 201);
   }

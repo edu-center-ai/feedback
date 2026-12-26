@@ -286,6 +286,12 @@ export const changelogEntry = sqliteTable("changelog_entry", {
   // Set once the entry has been emailed, so editing a published entry does
   // not send it again.
   emailedAt: integer("emailed_at", { mode: "timestamp_ms" }),
+  // In-app announcement. Null audiences means the entry stays on the hub only.
+  audiences: text("audiences", { mode: "json" }).$type<string[]>(),
+  imageUrl: text("image_url"),
+  actionLabel: text("action_label"),
+  actionUrl: text("action_url"),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
 });
 

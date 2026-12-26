@@ -6,9 +6,11 @@ import { toast } from "sonner";
 
 import { Panel } from "@/components/admin/panel";
 import { Avatar } from "@/components/bits";
+import { DropFields } from "@/components/admin/drop-fields";
 import { DashboardErrorState, DashboardPanelSkeleton } from "@/components/states";
 import { deleteChangelog, listChangelog, saveChangelog } from "@/functions/changelog";
 import { searchPosts } from "@/functions/posts";
+import type { Drop } from "@/lib/feature-drops";
 import { ago, fullDate } from "@/lib/time";
 import { cn } from "@openheard/ui/lib/utils";
 
@@ -69,6 +71,7 @@ function ChangelogPage() {
               <span className="min-w-0 truncate text-[16px] font-medium">{e.title}</span>
               {e.version ? <span className="shrink-0 rounded-md bg-secondary px-2 py-0.5 text-[12px] text-muted-foreground tabular-nums">{e.version}</span> : null}
               {!e.publishedAt ? <span className="shrink-0 rounded-md bg-status-planned/15 px-2 py-0.5 text-[12px] font-medium text-status-planned">Draft</span> : null}
+              {e.audiences ? <span className="shrink-0 rounded-md bg-secondary px-2 py-0.5 text-[12px] text-muted-foreground">In app</span> : null}
               {e.posts.length ? (
                 <span className="shrink-0 text-[12px] text-faint">
                   {e.posts.length} {e.posts.length === 1 ? "post" : "posts"}
@@ -96,10 +99,12 @@ function Editor({ entry, onClose }: { entry: Entry | null; onClose: () => void }
   const [q, setQ] = useState("");
   const [results, setResults] = useState<{ id: number; title: string }[]>([]);
   const [linking, setLinking] = useState(false);
+  const savedDrop = { audiences: entry?.audiences ?? [], imageUrl: entry?.imageUrl ?? null, actionLabel: entry?.actionLabel ?? null, actionUrl: entry?.actionUrl ?? null, expiresAt: entry?.expiresAt ?? null } as Drop;
+  const [drop, setDrop] = useState(savedDrop);
   const [busy, setBusy] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const published = !!entry?.publishedAt;
-  const dirty = title !== (entry?.title ?? "") || version !== (entry?.version ?? "") || body !== (entry?.body ?? "") || posts.map((p) => p.id).join() !== (entry?.posts ?? []).map((p) => p.id).join();
+  const dirty = title !== (entry?.title ?? "") || version !== (entry?.version ?? "") || body !== (entry?.body ?? "") || posts.map((p) => p.id).join() !== (entry?.posts ?? []).map((p) => p.id).join() || JSON.stringify(drop) !== JSON.stringify(savedDrop);
 
   useEffect(() => {
     if (!q.trim()) return setResults([]);
@@ -111,7 +116,7 @@ function Editor({ entry, onClose }: { entry: Entry | null; onClose: () => void }
     if (title.trim().length < 3) return toast("Give it a title first");
     setBusy(true);
     try {
-      const { id } = await saveChangelog({ data: { id: entry?.id, title, version, body, postIds: posts.map((p) => p.id), publish } });
+      const { id } = await saveChangelog({ data: { id: entry?.id, title, version, body, postIds: posts.map((p) => p.id), publish, drop } });
       await router.invalidate();
       toast.success(publish ? (published ? "Saved" : "Published. Linked posts are now Shipped.") : published ? "Unpublished" : "Draft saved");
       if (!entry && id) router.navigate({ to: "/dashboard/changelog", search: { entry: id } });
@@ -204,6 +209,8 @@ function Editor({ entry, onClose }: { entry: Entry | null; onClose: () => void }
               aria-label="Entry body"
               className="min-h-[280px] w-full resize-none bg-transparent text-[16px] leading-[1.65] text-foreground/90 outline-none placeholder:text-faint"
             />
+
+            <DropFields value={drop} onChange={setDrop} />
 
             <div className="flex flex-col gap-3 border-t pt-6">
               <div className="text-xs font-medium text-muted-foreground">Ships these posts</div>

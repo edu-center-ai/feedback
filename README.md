@@ -59,6 +59,8 @@ pay for. Self-hosting is the default, not the afterthought.
 - Email updates: voters and commenters hear when a post changes status or
   ships, and visitors can subscribe to the changelog by email, with
   unsubscribe links in every message
+- In-app announcements: a changelog entry can also show inside the FlowCenter app
+  ([docs](docs/feature-drops.md))
 - Help center at `/help`: collections, searchable articles, "was this
   helpful?" feedback, and matching articles suggested before a new post
 - Branding: accent colour, logo and light or dark background read from your website, board name
