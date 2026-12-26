@@ -3,14 +3,30 @@ on:
   workflow_dispatch:
     inputs:
       public:
-        description: Enable the public workers.dev route after D1 bootstrap
+        description: Keep the site online (untick only before D1 has its first admin)
         type: boolean
-        default: false
+        default: true
 concurrency: deploy-prod
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/flowcenter-feedback'
     runs-on: ubuntu-latest
     steps:
+      # A missing value would deploy anyway: no GitHub key turns
+      # issue linking off, and no auth secret breaks sign-in.
+      - name: Check required settings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          FEEDBACK_GITHUB_APP_PRIVATE_KEY: ${{ secrets.FEEDBACK_GITHUB_APP_PRIVATE_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID BETTER_AUTH_SECRET FEEDBACK_GITHUB_APP_PRIVATE_KEY EMAIL_FROM; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set"; missing=1; fi
+          done
+          exit $missing
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
@@ -23,10 +39,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           ROOT_DOMAIN: ${{ secrets.ROOT_DOMAIN }}
-          BETTER_AUTH_URL: ${{ secrets.BETTER_AUTH_URL }}
+          BETTER_AUTH_URL: https://flowcenter-feedback.zura-tran.workers.dev
           FLOWCENTER_PUBLIC: ${{ inputs.public }}
           SOURCE_URL: https://github.com/${{ github.repository }}/tree/${{ github.sha }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          GITHUB_APP_ID: "5954253"
+          GITHUB_INSTALLATION_ID: "186529434"
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.FEEDBACK_GITHUB_APP_PRIVATE_KEY }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
